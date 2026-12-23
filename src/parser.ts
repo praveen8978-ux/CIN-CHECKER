@@ -22,6 +22,19 @@ const MIN_YEAR = 1850;
 // Reference data
 // ---------------------------------------------------------------------------
 
+/**
+ * State and ROC codes (characters 7-8). We could not find an official MCA table, so
+ * every code added beyond the original state list names its evidence: real
+ * CINs and the public company-data site that lists them, checked Dec 2026.
+ * "One source only" means a single site. None is an official MCA record.
+ *
+ * The five 2026 codes (DC, ME, MR, UW, WR) are ROCs opened on 16 Feb 2026.
+ * Their meaning comes from the FalconEbiz and Legaljini CIN guides. Protax
+ * disagrees (it says Delhi stays DL and Nagpur stays MH), but the real CINs
+ * below show the new codes in use.
+ *
+ * A code missing here is a 'state' error: far more likely a typo than a new ROC.
+ */
 const STATES: Record<string, { name: string; office: string | null }> = {
   AN: { name: 'Andaman and Nicobar Islands', office: null },
   AP: { name: 'Andhra Pradesh', office: null },
@@ -30,6 +43,9 @@ const STATES: Record<string, { name: string; office: string | null }> = {
   BR: { name: 'Bihar', office: null },
   CH: { name: 'Chandigarh', office: null },
   CT: { name: 'Chhattisgarh', office: null },
+  // DC, ROC Delhi-II (2026): U46909DC2026PTC477424 (FalconEbiz),
+  // U27320DC2026PTC469726 (Tracxn).
+  DC: { name: 'Delhi', office: 'Delhi-II' },
   DL: { name: 'Delhi', office: null },
   DN: { name: 'Dadra and Nagar Haveli', office: null },
   GA: { name: 'Goa', office: null },
@@ -37,39 +53,73 @@ const STATES: Record<string, { name: string; office: string | null }> = {
   HP: { name: 'Himachal Pradesh', office: null },
   HR: { name: 'Haryana', office: null },
   JH: { name: 'Jharkhand', office: null },
-  JK: { name: 'Jammu and Kashmir', office: null },
+  // JK also covers Ladakh companies registered from 2023, through ROC Jammu:
+  // U42101JK2023PTC014353, Moon Land Infra, Leh, incorporated 20 Mar 2023
+  // (Zauba Corp, Kreditaid); U01252JK2025PTC017120, Ladakh Orchards (FalconEbiz).
+  JK: { name: 'Jammu and Kashmir or Ladakh', office: null },
   KA: { name: 'Karnataka', office: null },
   KL: { name: 'Kerala', office: null },
   LD: { name: 'Lakshadweep', office: null },
+  // LH, Ladakh companies registered up to 2022 (seen 2017-2022):
+  // U15490LH2022PTC011306, Ladakh Bites (Zauba Corp, FalconEbiz);
+  // U52100LH2020PTC011254, Ladakh Basket (TheCompanyCheck).
+  LH: { name: 'Ladakh', office: null },
+  // ME, ROC Nagpur (2026): U47721ME2026PTC473680 (Planetexim),
+  // U62011ME2026PTC475563 (FalconEbiz).
+  ME: { name: 'Maharashtra', office: 'Nagpur' },
   MH: { name: 'Maharashtra', office: null },
   ML: { name: 'Meghalaya', office: null },
   MN: { name: 'Manipur', office: null },
   MP: { name: 'Madhya Pradesh', office: null },
-  MR: { name: 'Maharashtra', office: 'Mumbai-II' }, // from the StateField example in contract.ts
+  // MR, ROC Mumbai-II (2026), also the StateField example in contract.ts:
+  // U25920MR2026PTC477194, U22201MR2026PTC475014. One source only (Zauba Corp).
+  MR: { name: 'Maharashtra', office: 'Mumbai-II' },
   MZ: { name: 'Mizoram', office: null },
   NL: { name: 'Nagaland', office: null },
+  // OD, Odisha on newer CINs (older ones use OR): U22209OD2023PTC042377 (Tofler),
+  // U52290OD2024PTC046164 (TheCompanyCheck).
+  OD: { name: 'Odisha', office: null },
   OR: { name: 'Odisha', office: null },
   PB: { name: 'Punjab', office: null },
+  // PN, ROC Pune: U45209PN2010PTC136201, Samruddhi Cementation, and
+  // U45200PN2015PTC155245. One source only (Zauba Corp).
+  PN: { name: 'Maharashtra', office: 'Pune' },
   PY: { name: 'Puducherry', office: null },
   RJ: { name: 'Rajasthan', office: null },
   SK: { name: 'Sikkim', office: null },
   TG: { name: 'Telangana', office: null },
   TN: { name: 'Tamil Nadu', office: null },
   TR: { name: 'Tripura', office: null },
+  // TS, Telangana on newer CINs (older ones use TG): U41000TS2024PTC190618,
+  // Bharathi Constructions and Properties (Tracxn, and an MCA monthly
+  // incorporation list republished on Scribd).
+  TS: { name: 'Telangana', office: null },
+  // TZ, ROC Coimbatore: U45209TZ2020PTC035115, Kanish Plaster, Coimbatore.
+  // One source only (Zauba Corp).
   TZ: { name: 'Tamil Nadu', office: 'Coimbatore' },
   UP: { name: 'Uttar Pradesh', office: null },
   UR: { name: 'Uttarakhand', office: null },
+  // UT, Uttarakhand on newer CINs (older ones use UR): U20237UT2024PTC016805,
+  // U68100UT2023PTC015556, both Dehradun. One source only (FalconEbiz).
+  UT: { name: 'Uttarakhand', office: null },
+  // UW, ROC Uttar Pradesh-II (2026): U62020UW2026PTC256589.
+  // One source only (Tracxn), one CIN.
   UW: { name: 'Uttar Pradesh', office: 'Uttar Pradesh-II' },
   WB: { name: 'West Bengal', office: null },
+  // WR, ROC Kolkata-II (2026): U63999WR2026PTC296876.
+  // One source only (Tracxn), one CIN.
+  WR: { name: 'West Bengal', office: 'Kolkata-II' },
 };
 
-/** Codes people often write that are not used in CINs. */
+/** Codes people often write that are not in the list, with the code to use. */
 const STATE_HINTS: Record<string, string> = {
-  CG: 'Chhattisgarh is normally CT.',
-  UK: 'Uttarakhand is normally UR.',
-  TS: 'Telangana is normally TG.',
-  OD: 'Odisha is normally OR.',
+  CG: 'Chhattisgarh is CT.',
+  UK: 'Uttarakhand is UT, or UR on older CINs.',
+  LA: 'Ladakh is LH on CINs registered up to 2022, and JK from 2023.',
 };
+
+/** Added to every unknown-state hint, in case MCA has opened a new ROC. */
+const CHECK_MCA = 'If this CIN is new, check it on the MCA website.';
 
 const FLC_CAVEAT =
   'Sources disagree on the rest of FLC. Most say subsidiary of a foreign company, one says financial lease company. This is unverified.';
@@ -265,10 +315,17 @@ function checkCin(c: string, currentYear: number): Pick<CompanyResult, 'errors' 
       case 'state': {
         const state = STATES[text];
         if (state) fields.state = { code: text, ...state } satisfies StateField;
-        else
+        else {
+          const usual = STATE_HINTS[text];
           errors.push(
-            lineError('state', `${text} is not a state code we recognise in CINs.`, STATE_HINTS[text] ?? null, at),
+            lineError(
+              'state',
+              `${text} is not a state or ROC code we know.`,
+              usual ? `${usual} ${CHECK_MCA}` : CHECK_MCA,
+              at,
+            ),
           );
+        }
         break;
       }
       case 'year': {

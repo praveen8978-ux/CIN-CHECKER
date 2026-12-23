@@ -64,7 +64,6 @@ const CHAR_ERRORS: {
   { in: 'L17110MH19A3PLC019786', code: 'character', span: { start: 11, end: 11 }, char: 'A',    nulls: 'year',               hint: null }, // no separate 'year' error
   { in: 'L17110MH1973PLC0I9786', code: 'character', span: { start: 17, end: 17 }, char: 'I',    nulls: 'registrationNumber', hint: /digit 1/i },
   { in: 'X17110MH1973PLC019786', code: 'listing',   span: { start: 1, end: 1 },   char: 'X',    nulls: 'listing',            hint: null },
-  { in: 'L17110ZZ1973PLC019786', code: 'state',     span: { start: 7, end: 8 },   char: 'ZZ',   nulls: 'state',              hint: null },
   { in: 'L17110MH1973XYZ019786', code: 'type',      span: { start: 13, end: 15 }, char: 'XYZ',  nulls: 'type',               hint: null },
   { in: 'U72900KA2091PTC123456', code: 'year',      span: { start: 9, end: 12 },  char: '2091', nulls: 'year',               hint: null },
 ];
@@ -318,5 +317,84 @@ describe('audit regressions', () => {
 
   it('still flags semicolon-separated values', () => {
     expect(one('L17110MH1973PLC019786; AAA-1234').errors[0]?.code).toBe('multiple-values');
+  });
+});
+
+// ---------- State / ROC codes ----------
+describe('state and ROC codes', () => {
+  // CINs found on the public company-data site named beside each (Dec 2026).
+  // The source comments on each code in parser.ts give more detail.
+  it.each([
+    ['U45209PN2010PTC136201', 'PN', 'Maharashtra', 'Pune'],             // Zauba Corp
+    ['U41000TS2024PTC190618', 'TS', 'Telangana', null],                 // Tracxn
+    ['U22209OD2023PTC042377', 'OD', 'Odisha', null],                    // Tofler
+    ['U68100UT2023PTC015556', 'UT', 'Uttarakhand', null],               // FalconEbiz
+    ['U45209TZ2020PTC035115', 'TZ', 'Tamil Nadu', 'Coimbatore'],        // Zauba Corp
+    // ROCs opened 16 Feb 2026
+    ['U46909DC2026PTC477424', 'DC', 'Delhi', 'Delhi-II'],               // FalconEbiz
+    ['U47721ME2026PTC473680', 'ME', 'Maharashtra', 'Nagpur'],           // Planetexim
+    ['U25920MR2026PTC477194', 'MR', 'Maharashtra', 'Mumbai-II'],        // Zauba Corp
+    ['U62020UW2026PTC256589', 'UW', 'Uttar Pradesh', 'Uttar Pradesh-II'], // Tracxn
+    ['U63999WR2026PTC296876', 'WR', 'West Bengal', 'Kolkata-II'],       // Tracxn
+    // Ladakh: LH up to 2022, then JK through ROC Jammu
+    ['U15490LH2022PTC011306', 'LH', 'Ladakh', null],                    // Zauba Corp, FalconEbiz
+    ['U42101JK2023PTC014353', 'JK', 'Jammu and Kashmir or Ladakh', null], // Moon Land Infra, Leh: Zauba Corp, Kreditaid
+  ] as const)('%s is valid (%s)', (input, code, name, office) => {
+    expect(one(input)).toMatchObject({
+      kind: 'company', verdict: 'valid', errors: [], notes: [],
+      fields: { state: { code, name, office } },
+    });
+  });
+
+  // Older and newer codes for the same state, and second ROC offices.
+  it.each([
+    ['TG', 'Telangana', null],
+    ['OR', 'Odisha', null],
+    ['UR', 'Uttarakhand', null],
+    ['JK', 'Jammu and Kashmir or Ladakh', null],
+    ['LH', 'Ladakh', null],
+    ['MH', 'Maharashtra', null],
+    ['MR', 'Maharashtra', 'Mumbai-II'],
+    ['ME', 'Maharashtra', 'Nagpur'],
+    ['DL', 'Delhi', null],
+    ['DC', 'Delhi', 'Delhi-II'],
+    ['UP', 'Uttar Pradesh', null],
+    ['UW', 'Uttar Pradesh', 'Uttar Pradesh-II'],
+    ['WB', 'West Bengal', null],
+    ['WR', 'West Bengal', 'Kolkata-II'],
+    ['TN', 'Tamil Nadu', null],
+    ['TZ', 'Tamil Nadu', 'Coimbatore'],
+  ] as const)('%s is %s%s', (code, name, office) => {
+    expect(one(`U72200${code}2015PTC001234`)).toMatchObject({
+      verdict: 'valid', notes: [], fields: { state: { code, name, office } },
+    });
+  });
+
+  // A code not in the table is "Not valid": far more likely a typo than a new ROC.
+  // The hint gives the right code where there is one, and always suggests MCA.
+  it.each([
+    ['ZZ', null],
+    ['MG', null],                                            // typo for MH
+    ['LA', 'Ladakh is LH on CINs registered up to 2022, and JK from 2023.'],
+    ['CG', 'Chhattisgarh is CT.'],
+    ['UK', 'Uttarakhand is UT, or UR on older CINs.'],
+  ] as const)('%s is not valid', (code, usual) => {
+    const r = one(`L17110${code}1973PLC019786`);
+    expect(r).toMatchObject({ kind: 'company', verdict: 'invalid', notes: [] });
+    expect(r.errors).toHaveLength(1);
+    const e = r.errors[0]!;
+    expect(e).toMatchObject({
+      code: 'state',
+      message: `${code} is not a state or ROC code we know.`,
+      span: { start: 7, end: 8 },
+    });
+    expect(e.hint).toBe(
+      usual ? `${usual} If this CIN is new, check it on the MCA website.` : 'If this CIN is new, check it on the MCA website.',
+    );
+    expect(at(r, e.span!)).toBe(code);
+    // Only the state is unknown: every other part still decodes.
+    const fields = r.fields as CompanyFields;
+    expect(fields.state).toBeNull();
+    for (const k of FIELD_KEYS) if (k !== 'state') expect(fields[k]).not.toBeNull();
   });
 });
