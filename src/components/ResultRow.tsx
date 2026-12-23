@@ -6,6 +6,13 @@ import { NumberDisplay, shorten } from './NumberDisplay';
 
 const Unknown = () => <span className="unread">Unknown</span>;
 
+/** Zero-width characters the parser removes. Keep in step with INVISIBLE in parser.ts. */
+const HIDDEN = /[\u200B-\u200D\u2060\uFEFF]/g;
+
+/** True when the only change from what was pasted is removing hidden characters. */
+const onlyHiddenRemoved = (result: LineResult) =>
+  result.raw.replace(HIDDEN, '').trim().toUpperCase() === result.cleaned.toUpperCase();
+
 function Field({ name, label, children }: { name: string; label: string; children: ReactNode }) {
   return (
     <td role="cell" className={`field col-${name}`}>
@@ -98,8 +105,14 @@ function messagesFor(result: LineResult): ReactNode[] {
   if (result.showReadAs) {
     items.push(
       <li className="message-plain" key="read">
-        Read as <span className="mono">{shorten(result.cleaned)}</span>. You pasted{' '}
-        <span className="mono">{shorten(result.raw.trim())}</span>
+        {onlyHiddenRemoved(result) ? (
+          'Removed a hidden character from what you pasted.'
+        ) : (
+          <>
+            Read as <span className="mono">{shorten(result.cleaned)}</span>. You pasted{' '}
+            <span className="mono">{shorten(result.raw.trim())}</span>
+          </>
+        )}
       </li>,
     );
   }

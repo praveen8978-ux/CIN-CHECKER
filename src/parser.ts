@@ -245,7 +245,7 @@ function stripWrapping(s: string): string {
 }
 
 /** Zero-width characters that survive copying from web pages and documents. */
-const INVISIBLE = /[​-‍⁠﻿]/g;
+const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF]/g;
 /** Hyphen look-alikes: hyphen, non-breaking hyphen, figure, en and em dashes, minus. */
 const DASHES = /[‐-―−﹘﹣－]/g;
 
