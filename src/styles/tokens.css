@@ -1,0 +1,30 @@
+/* Colours measured from filesure.in, then darkened where text needed it.
+   `npm run contrast` checks every text pair below against WCAG AA. */
+:root {
+  --ink: #192839;
+  --text: #545454;
+  --muted: #6b6e78;
+  --line: #e5e7eb;
+  --line-strong: #8a8f9a;
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+
+  --accent: #864d94;
+  --accent-hover: #6e3d7a;
+  --accent-soft: #f6eff8;
+
+  --good: #15803d;
+  --warn: #8f4700;
+  --warn-soft: #fff1dc;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+
+  --sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Three text sizes and one headline. */
+  --small: 0.875rem;
+  --base: 1rem;
+  --large: 1.25rem;
+  --headline: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
+}
