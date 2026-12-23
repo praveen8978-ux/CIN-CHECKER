@@ -1,0 +1,3415 @@
+
+> <ide_opened_file>The user opened the file
+  c:\Users\prave\Downloads\cin-checker\cin-checker\src\contract.ts in the IDE.
+  This may or may not be related to the current task.</ide_opened_file>
+
+> Update only the comments in src/contract.ts—do not change any types,
+  interfaces, or constants:
+  1. Fix the LLPIN hyphen comment so it says to always keep/add the hyphen
+  whenever there are 7 alphanumeric characters (even if a slot is wrong, like
+  AA1-1234).
+  2. Rule 1: set showReadAs to true only when stripping trailing commas or
+  quotes actually changes the text.
+  3. Rule 2: cleaned for unknown lines is the trimmed raw text.
+  4. Rule 3: LLPIN length messages don't count the hyphen.
+
+  Do not create src/parser.ts or edit src/check.ts yet. When you're done, show
+  me the exact diff.
+
+  Read 1 file, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Update(src\contract.ts)
+  ⎿  Added 1 line, removed 1 line
+      12  }
+      13 
+      14  export type ErrorCode =
+      15 -  | 'length' // wrong number of characters; span is null       
+      15 +  | 'length' // wrong number of characters; span is null. For a
+         +n LLPIN the count leaves out the hyphen                        
+      16    | 'character' // a letter where a digit belongs, or the rever
+          se
+      17    | 'listing' // first character is not L or U
+      18    | 'state' // two letters, but not a code in the list
+
+● Update(src\contract.ts)
+  ⎿  Added 9 lines, removed 3 lines
+       85    raw: string;
+       86    /**
+       87     * The line after formatting clean-up. All spans count along
+            this string.
+       88 -   * A well-formed LLPIN keeps its hyphen, so "AAA-1234" has 8
+          - characters                                                   
+       89 -   * and its digits are at 5 to 8.                            
+       88 +   * Whenever a line has 7 letters and digits read as an LLPIN
+          +, the hyphen                                                  
+       89 +   * after the third is kept or added, even if a slot holds th
+          +e wrong kind                                                  
+       90 +   * of character: "AA11234" becomes "AA1-1234". So the cleane
+          +d LLPIN has                                                   
+       91 +   * 8 characters and its digits are at 5 to 8.               
+       92 +   * On an 'unknown' line this is the raw text with the ends t
+          +rimmed.                                                       
+       93     */
+       94    cleaned: string;
+       92 -  /** True when clean-up did more than change case or trim the
+          - ends. */                                                     
+       95 +  /**                                                         
+       96 +   * True only when stripping trailing commas or quotes actual
+          +ly changed the                                                
+       97 +   * text. Changing case or trimming spaces alone leaves it fa
+          +lse.                                                          
+       98 +   */                                                         
+       99    showReadAs: boolean;
+      100    /**
+      101     * 'valid' exactly when `errors` is empty.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The backup copy failed because the scratchpad folder didn't exist yet. The
+  edits still went through. I'll rebuild the original file from what I read
+  earlier so I can produce the diff.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've updated the four comments in src/contract.ts
+  (cin-checker/src/contract.ts). No types, interfaces or constants changed, and
+  I didn't create src/parser.ts or touch src/check.ts.
+
+  The project isn't a git repository, and my attempt to back up the file before
+  editing failed. So I rebuilt the original by reversing my edits on the new
+  file and checked it against what I'd read before editing. Here is the exact
+  diff:
+
+  --- a/src/contract.ts
+  +++ b/src/contract.ts
+  @@ -12,7 +12,7 @@
+   }
+
+   export type ErrorCode =
+  -  | 'length' // wrong number of characters; span is null
+  +  | 'length' // wrong number of characters; span is null. For an LLPIN the
+  count leaves out the hyphen
+     | 'character' // a letter where a digit belongs, or the reverse
+     | 'listing' // first character is not L or U
+     | 'state' // two letters, but not a code in the list
+  @@ -85,11 +85,17 @@
+     raw: string;
+     /**
+      * The line after formatting clean-up. All spans count along this string.
+  -   * A well-formed LLPIN keeps its hyphen, so "AAA-1234" has 8 characters
+  -   * and its digits are at 5 to 8.
+  +   * Whenever a line has 7 letters and digits read as an LLPIN, the hyphen
+  +   * after the third is kept or added, even if a slot holds the wrong kind
+  +   * of character: "AA11234" becomes "AA1-1234". So the cleaned LLPIN has
+  +   * 8 characters and its digits are at 5 to 8.
+  +   * On an 'unknown' line this is the raw text with the ends trimmed.
+      */
+     cleaned: string;
+  -  /** True when clean-up did more than change case or trim the ends. */
+  +  /**
+  +   * True only when stripping trailing commas or quotes actually changed the
+  +   * text. Changing case or trimming spaces alone leaves it false.
+  +   */
+     showReadAs: boolean;
+     /**
+      * 'valid' exactly when `errors` is empty.
+
+  The file doesn't label anything "Rule 1/2/3", so I put each rule where it fits
+  best:
+  - Rule 1: on showReadAs.
+  - Rule 2: on cleaned. A comment can't sit on UnknownResult without adding a
+    field there.
+  - Rule 3: on the 'length' error code.
+
+  Tell me if you meant those rules to go somewhere else.
+
+> /autocompact auto all
+  ⎿  Autocompact is on auto, near 400k, for your 1M models
+
+> Do not edit src/contract.ts or src/check.ts. Check package.json for the test
+  and contrast scripts (and tell me if --passWithNoTests is set), then give me
+  a short checklist of the exact contract invariants my src/parser.ts and
+  Vitest suite must satisfy—especially:
+  - LLPIN hyphen & length-count rules (positions 5-8 for digits)
+  - length error => single error + fields: null
+  - FLC => type.caveat (not notes)
+  - showReadAs behavior on commas/quotes/spaces/dashes
+  - duplicate detection using cleaned values and preserved line numbers
+  - injected currentYear
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I didn't edit anything. Here's what I found in package.json:
+
+  - test: vitest run --passWithNoTests. Yes, --passWithNoTests is set, so npm
+    test passes right now with zero tests. Once your suite exists, remove the
+    flag so that deleted or renamed test files make the run fail instead of
+    passing silently.
+  - test:watch: vitest
+  - contrast: node scripts/contrast.mjs. It checks text colours against WCAG AA
+    and has nothing to do with the parser.
+
+  Contract checklist for src/parser.ts and its tests
+
+  Export and connection
+  - [ ] Export checkList typed as CheckList: (text, { currentYear }) =>
+    LineResult[].
+  - [ ] Return results in paste order, and produce no result for blank lines.
+  - [ ] line counts from 1, and blank lines still use up a number. For example,
+    "A\n\nB" gives lines 1 and 3.
+  - [ ] raw is the line exactly as pasted.
+
+  Spans and verdict
+  - [ ] Spans count along cleaned, start at 1 and include end.
+  - [ ] verdict === 'valid' if and only if errors is empty. "Worth checking"
+    means valid with at least one note.
+  - [ ] Errors are ordered left to right.
+  - [ ] notes is non-empty only on valid lines. The only note codes are
+    listed-private (L with PTC, OPC, FTC, GAT or ULT) and zero-registration
+    (000000).
+  - [ ] Hints name the kind of character, for example "the digit 0" rather than
+    just "0".
+
+  LLPIN hyphen and length
+  - [ ] Any 7 letters and digits read as an LLPIN gets a hyphen after the third:
+    kept if present, added if missing. This holds even when a slot holds the
+    wrong kind of character, for example AA11234 becomes AA1-1234.
+  - [ ] The cleaned LLPIN therefore has 8 characters, with the digits at
+    positions 5–8 and spans counting the hyphen.
+  - [ ] length error messages for LLPINs count characters without the hyphen.
+  - [ ] LlpResult.fields is always null.
+
+  Length errors
+  - [ ] A length error is the only entry in errors.
+  - [ ] Its span is null.
+  - [ ] On a company line it sets fields: null. On LLP and unknown lines, fields
+    is null anyway.
+  - [ ] Other errors keep fields non-null, with only the broken part set to
+    null.
+  - [ ] multiple-values, foreign-company and unrecognised also use span: null.
+
+  FLC
+  - [ ] FLC sets type.caveat to a string.
+  - [ ] It adds no note, doesn't make the line "worth checking" and doesn't
+    change its count.
+
+  showReadAs
+  - [ ] It is true only when stripping trailing commas or quotes actually
+    changed the text.
+  - [ ] Case changes or trimmed spaces alone leave it false.
+  - [ ] Gap: the contract doesn't say what happens with dashes or inner spaces.
+    Read literally, adding or keeping the LLPIN hyphen doesn't set it to true.
+    Decide this and pin it with a test.
+
+  Unknown lines
+  - [ ] kind: 'unknown' always has verdict: 'invalid' and fields: null.
+  - [ ] Its cleaned is the raw text with the ends trimmed.
+
+  Duplicates
+  - [ ] duplicateOf is the line number (from the original paste, counting blank
+    lines) of the first line with the same cleaned, or null.
+  - [ ] Because it compares cleaned, aaa1234, AAA-1234 and "AAA-1234", all
+    match.
+  - [ ] Gap: the contract doesn't say whether invalid or unknown lines can be
+    duplicates.
+
+  currentYear
+  - [ ] Read the upper year limit only from options.currentYear. Never call new
+    Date() in the parser.
+  - [ ] Tests should pass a fixed year and cover currentYear (valid) and
+    currentYear + 1 (year error).
+  - [ ] Gap: the contract doesn't give a lower bound.
+
+  CIN layout
+  - [ ] Position checks should use CIN_LENGTH (21) and CIN_PARTS from the
+    contract rather than hard-coded numbers.
+
+  When you're ready to connect the parser, src/check.ts needs the two-line swap
+  its comment describes, and the README says to delete src/sample/ after that.
+
+> No edits to src/contract.ts, src/check.ts, or src/sample/ yet. I'm writing
+  src/parser.ts and src/parser.test.ts myself using these three gap decisions:
+  1. showReadAs: true when stripping trailing commas/quotes changes the text OR
+  when internal spaces/LLPIN hyphens are changed (case-only and outer-trim
+  only stay false).
+  2. Duplicates: match cleaned across all non-blank lines (including
+  invalid/unknown) using the original 1-based line number.
+  3. Year bounds: 1850 through options.currentYear (never new Date()).
+
+  Give me only a compact set of tricky test fixtures (CIN, LLPIN, FLC, length
+  errors, character hints, duplicates, blank lines, and strict-indexing edge
+  cases) I can paste into my Vitest file—no implementation code.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Here are the fixtures, ready to paste. I used state and type codes your sample
+  data already uses (MH, KA, PLC, PTC, FLC). A few fixtures depend on choices
+  the contract leaves open; those are marked // ASSUMES so you can flip them.
+
+  import { describe, it, expect } from 'vitest';
+  import { checkList } from './parser';
+  import type { LineResult } from './contract';
+
+  const Y = { currentYear: 2026 };
+  const one = (s: string, o = Y): LineResult => {
+    const r = checkList(s, o);
+    expect(r).toHaveLength(1);
+    return r[0];
+  };
+  /** Text a span covers in `cleaned` (1-based, end included). */
+  const at = (r: LineResult, s: { start: number; end: number }) =>
+  r.cleaned.slice(s.start - 1, s.end);
+
+  // ---------- Valid CIN, clean-up, showReadAs ----------
+  export const CLEANUP = [
+    // [raw, cleaned, showReadAs]
+    ['L17110MH1973PLC019786',       'L17110MH1973PLC019786', false],
+    ['l17110mh1973plc019786',       'L17110MH1973PLC019786', false], // case
+  only
+    ['   L17110MH1973PLC019786\t',  'L17110MH1973PLC019786', false], // outer
+  trim only
+    ['"L17110MH1973PLC019786",',    'L17110MH1973PLC019786', true],  // quotes +
+  comma
+    ["'L17110MH1973PLC019786'",     'L17110MH1973PLC019786', true],
+    ['L17110MH1973PLC019786,,',     'L17110MH1973PLC019786', true],
+    ['L17110 MH 1973 PLC 019786',   'L17110MH1973PLC019786', true],  // internal
+  spaces
+    ['AAA-1234',                    'AAA-1234',              false],
+    ['aaa-1234',                    'AAA-1234',              false], // case
+  only
+    ['AAB5678',                     'AAB-5678',              true],  // hyphen
+  added
+    ['AAA 1234',                    'AAA-1234',              true],  // space ->
+  hyphen
+    ['  Reliance Industries  ',     'Reliance Industries',   false], // unknown:
+  trimmed raw, NOT uppercased
+  ] as const;
+
+  // ---------- Fields on a valid CIN ----------
+  export const VALID_FIELDS = {
+    input: 'L17110MH1973PLC019786',
+    expect: {
+      kind: 'company', verdict: 'valid', errors: [], notes: [], duplicateOf:
+  null,
+      fields: {
+        listing: 'listed', industryCode: '17110', state: { code: 'MH' },
+        year: 1973, type: { code: 'PLC', caveat: null }, registrationNumber:
+  '019786',
+      },
+    },
+  };
+
+  // ---------- Single-position errors (span must cover exactly `char`)
+  ----------
+  export const CHAR_ERRORS = [
+    // input, code, span, char at span, nulled field, hint regex
+    { in: 'L1711OMH1973PLC019786', code: 'character', span: { start: 6, end: 6
+  },   char: 'O',   nulls: 'industryCode', hint: /digit 0/i },
+    { in: 'L17110M01973PLC019786', code: 'character', span: { start: 8, end: 8
+  },   char: '0',   nulls: 'state',        hint: /letter O/i },
+    { in: 'L17110MH19A3PLC019786', code: 'character', span: { start: 11, end: 11
+  }, char: 'A',   nulls: 'year',         hint: null }, // no separate 'year'
+  error
+    { in: 'L17110MH1973PLC0I9786', code: 'character', span: { start: 17, end: 17
+  }, char: 'I',   nulls: 'registrationNumber', hint: /digit 1/i },
+    { in: 'X17110MH1973PLC019786', code: 'listing',   span: { start: 1, end: 1
+  },   char: 'X',   nulls: 'listing',      hint: null },
+    { in: 'L17110ZZ1973PLC019786', code: 'state',     span: { start: 7, end: 8
+  },   char: 'ZZ',  nulls: 'state',        hint: null },
+    { in: 'L17110MH1973XYZ019786', code: 'type',      span: { start: 13, end: 15
+  }, char: 'XYZ', nulls: 'type',         hint: null },
+    { in: 'U72900KA2091PTC123456', code: 'year',      span: { start: 9, end: 12
+  },  char: '2091', nulls: 'year',        hint: null },
+  ] as const;
+  // For each: errors.length === 1, fields !== null, only `nulls` is null, at(r,
+  span) === char.
+
+  // ---------- Several errors, left to right ----------
+  export const MULTI_ERROR = {
+    input: 'X1711OMH1973XYZ019786',
+    codes: ['listing', 'character', 'type'],
+    spans: [{ start: 1, end: 1 }, { start: 6, end: 6 }, { start: 13, end: 15 }],
+  };
+
+  // ---------- Year bounds, injected currentYear ----------
+  export const YEARS = [
+    // input, currentYear, valid?
+    ['L99999MH1850PLC000002', 2026, true],
+    ['L99999MH1849PLC000002', 2026, false], // below 1850
+    ['U62099MH2026PTC256001', 2026, true],  // = currentYear
+    ['U62099MH2026PTC256001', 2025, false], // same input, earlier injected year
+    ['U62099MH2027PTC256001', 2026, false],
+  ] as const;
+  // Also: vi.setSystemTime(new Date('2000-01-01')) must not change any result
+  above.
+
+  // ---------- Notes and FLC ----------
+  export const NOTES = [
+    { in: 'L17110MH1973PTC019786', verdict: 'valid', notes: [{ code:
+  'listed-private', spans: [{ start: 1, end: 1 }, { start: 13, end: 15 }] }] },
+    { in: 'L17110MH1973OPC019786', verdict: 'valid', notes: [{ code:
+  'listed-private' }] },
+    { in: 'U72200KA2015PTC000000', verdict: 'valid', notes: [{ code:
+  'zero-registration', spans: [{ start: 16, end: 21 }] }] },
+    { in: 'L1711OMH1973PTC000000', verdict: 'invalid', notes: [] }, // notes
+  only on valid lines
+  ];
+  export const FLC = {
+    input: 'U65990MH2008FLC181234',
+    expect: { verdict: 'valid', notes: [], fields: { type: { code: 'FLC' } } },
+    // plus: typeof fields.type.caveat === 'string' && caveat.length > 0
+  };
+
+  // ---------- Length errors: alone, span null, company fields null ----------
+  export const LENGTH = [
+    { in: 'L17110MH1973PLC01978',   kind: 'company' },   // 20
+    { in: 'L17110MH1973PLC0197860', kind: 'company' },   // 22
+    { in: 'X1711OMH1973XYZ01978',   kind: 'company' },   // other faults hidden:
+  still exactly 1 error
+    { in: 'AAA-12345', kind: 'llp', count: /\b8\b/, notCount: /\b9\b/ }, //
+  hyphen not counted
+    { in: 'AAA123',    kind: 'llp', count: /\b6\b/ },    // ASSUMES 6
+  alphanumerics reads as LLP
+  ];
+  // For each: errors.length === 1, errors[0].code === 'length', span === null,
+  fields === null, verdict 'invalid'.
+
+  // ---------- LLPIN slots & hyphen indexing ----------
+  export const LLP = [
+    { in: 'AAA-1234', cleaned: 'AAA-1234', errors: [] },
+    { in: 'AA1-1234', cleaned: 'AA1-1234', errors: [{ code: 'character', span: {
+  start: 3, end: 3 } }], hint: /letter/i },
+    { in: 'AA11234',  cleaned: 'AA1-1234', errors: [{ code: 'character', span: {
+  start: 3, end: 3 } }] }, // hyphen added despite bad slot
+    { in: 'A1A1234',  cleaned: 'A1A-1234', errors: [{ code: 'character', span: {
+  start: 2, end: 2 } }] },
+    { in: 'AAA-12B4', cleaned: 'AAA-12B4', errors: [{ code: 'character', span: {
+  start: 7, end: 7 } }] },
+    { in: 'AAA12B4',  cleaned: 'AAA-12B4', errors: [{ code: 'character', span: {
+  start: 7, end: 7 } }] }, // 7, not 6
+    { in: 'AAA123O',  cleaned: 'AAA-123O', errors: [{ code: 'character', span: {
+  start: 8, end: 8 } }], hint: /digit 0/i },
+  ];
+  // For each: kind 'llp', fields === null, and at(r, span) is the bad
+  character.
+
+  // ---------- Unknown lines ----------
+  export const UNKNOWN = [
+    { in: 'F02441',                            code: 'foreign-company', cleaned:
+  'F02441' },
+    { in: 'L17110MH1973PLC019786, AAA-1234',   code: 'multiple-values', cleaned:
+  'L17110MH1973PLC019786, AAA-1234' }, // ASSUMES kind 'unknown'
+    { in: 'Reliance Industries',               code: 'unrecognised',    cleaned:
+  'Reliance Industries' },
+  ];
+  // For each: kind 'unknown', verdict 'invalid', fields null, errors.length 1,
+  span null.
+
+  // ---------- Blank lines, line numbers, duplicates ----------
+  export const DUPES = {
+    text: [
+      'L17110MH1973PLC019786',      // 1
+      '',                           // 2  (blank)
+      '"l17110mh1973plc019786",',   // 3  dup of 1
+      'AAB5678',                    // 4
+      '   ',                        // 5  ASSUMES whitespace-only = blank
+      'AAB-5678',                   // 6  dup of 4
+      'L1711OMH1973PLC019786',      // 7  invalid
+      'L1711OMH1973PLC019786',      // 8  dup of 7 (invalid lines count)
+      'Reliance Industries',        // 9
+      'reliance industries',        // 10 NOT a dup: unknown cleaned keeps case
+      '  Reliance Industries ',     // 11 dup of 9
+      '',                           // 12
+    ].join('\n'),
+    lines:       [1, 3, 4, 6, 7, 8, 9, 10, 11],
+    duplicateOf: [null, 1, null, 4, null, 7, null, null, 9],
+  };
+  export const CRLF = { text: 'AAA-1234\r\n\r\nAAA-1234\r\n', lines: [1, 3],
+  duplicateOf: [null, 1] };
+  export const EMPTY = ['', '\n\n', '   \n\t'] as const; // each -> []
+
+  The three // ASSUMES cases aren't settled by the contract or by your three
+  decisions:
+  - AAA123: whether six alphanumerics reads as an LLPIN with a length error.
+  - Multiple values: whether a line with more than one value is kind 'unknown'.
+  - Whitespace-only lines: whether they count as blank.
+
+  Change the expectations if your parser decides otherwise.
+
+  The hint patterns assume your hints use wording like "digit 0" or "letter O",
+  which follows the contract's own example. Loosen them if you phrase hints
+  differently.
+
+> put this code aytomatically
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Neither src/parser.ts nor src/parser.test.ts exists yet. I'll write the
+  fixtures into src/parser.test.ts, with the test blocks that run them, and
+  leave the parser to you.
+
+● Write(src\parser.test.ts)
+  ⎿  Wrote 259 lines to src\parser.test.ts
+       1 import { describe, it, expect, vi, afterEach } from 'vitest';
+       2 import { checkList } from './parser';
+       3 import type { CheckOptions, CompanyFields, LineResult, Span } fr
+         om './contract';
+       4
+       5 const Y: CheckOptions = { currentYear: 2026 };
+       6
+       7 function one(s: string, o: CheckOptions = Y): LineResult {
+       8   const r = checkList(s, o);
+       9   expect(r).toHaveLength(1);
+     … +250 lines (ctrl+o to expand)
+
+● The character check I wrote for the LLPIN tests is convoluted and could
+  compute the wrong character. I'll replace it with an explicit expected
+  character in each fixture.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've added all the fixtures to a new src/parser.test.ts
+  (cin-checker/src/parser.test.ts), wired into describe/it.each blocks so they
+  run as real tests. I didn't touch src/contract.ts, src/check.ts or
+  src/sample/, and I didn't create src/parser.ts.
+
+  npx vitest run currently fails with "no tests" run, because ./parser doesn't
+  exist yet. That's expected; the tests will run once you export checkList from
+  src/parser.ts.
+
+  What changed from the snippet I gave you:
+  - The fixture lists are now real tests. There are blocks for clean-up and
+    showReadAs, valid fields, single and multiple errors, year bounds, notes and
+    FLC, length errors, LLPINs, unknown lines, and duplicates and blank lines.
+  - Single CIN errors check every field. Only the field named in the fixture
+    must be null; the other five must be non-null.
+  - LLPIN fixtures name the bad character outright, so each test checks that the
+    span covers exactly that character.
+  - One extra test fakes the system clock to 2000, to prove the parser ignores
+    it and uses only currentYear.
+  - Small fixes so it passes your strict tsconfig: removed the exports and added
+    ! where an array index could be undefined.
+
+  Until src/parser.ts exists, npm run build will also fail at the type-check
+  step, because tsconfig includes everything under src.
+
+  The three // ASSUMES cases (AAA123 read as an LLPIN, multiple values as
+  'unknown', whitespace-only lines as blank) are still marked in the file. Edit
+  those expectations if your parser decides differently.
+
+> <ide_opened_file>The user opened the file
+  c:\Users\prave\Downloads\cin-checker\cin-checker\src\parser.test.ts in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+> fix the error in import file
+
+  Called claude-vscode (ctrl+o to expand)
+
+● Both errors trace to the missing src/parser.ts, which also explains the two
+  implicit-any errors. I'm adding a typed stub there rather than writing the
+  parser, since that's yours to do. · summary
+
+● Write(src\parser.ts)
+  ⎿  Wrote 6 lines to src\parser.ts
+      1 import type { CheckList } from './contract';
+      2
+      3 /** Stub: replace with the real parser. Typed against the contrac
+        t so callers type-check. */
+      4 export const checkList: CheckList = (_text, _options) => {
+      5   throw new Error('checkList is not implemented yet');
+      6 };
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The import errors are fixed. The test file couldn't find ./parser because
+  src/parser.ts didn't exist, and the two "implicitly has an 'any' type" errors
+  came from that same missing import.
+
+  I added a placeholder src/parser.ts (cin-checker/src/parser.ts). It exports
+  checkList with the contract's CheckList type, and for now it just throws "not
+  implemented". I didn't write any parser logic, since you said you're writing
+  that yourself.
+
+  - Type-check: tsc --noEmit now passes with no errors, so npm run build gets
+    past the type-check step.
+  - Tests: all 53 tests in src/parser.test.ts now load and run, and all 53 fail
+    with "not implemented". That's expected until you replace the placeholder
+    with your parser.
+
+> <ide_opened_file>The user opened the file
+  c:\Users\prave\Downloads\cin-checker\cin-checker\src\parser.ts in the IDE.
+  This may or may not be related to the current task.</ide_opened_file>
+
+> Implement checkList (typed as CheckList) in src/parser.ts so all tests in
+  src/parser.test.ts pass. Do not edit src/contract.ts, src/check.ts, or
+  src/sample/.
+
+  Follow these exact rules:
+  - Use CIN_LENGTH and CIN_PARTS from ./contract; never call new Date(), use
+  options.currentYear (bounds: 1850..options.currentYear).
+  - Preserve 1-based line numbers across LF/CRLF, skipping
+  blank/whitespace-only lines without emitting results.
+  - Clean-up & showReadAs:
+    - Trim outer whitespace; strip surrounding quotes and trailing commas only
+  when present.
+    - Set showReadAs to true only when stripping quotes/commas actually changed
+  the text OR internal spaces/LLPIN hyphens were added/changed (case-only and
+  outer-trim-only stay false).
+    - For unknown lines, cleaned is trimmed raw text (case preserved).
+  - LLPIN: normalize 7-alnum values to AAA-1234 (positions 5-8 for digits);
+  length error messages count chars excluding the hyphen; LlpResult.fields is
+  null.
+  - Length errors: single error with span: null and fields: null.
+  - CIN errors: report left-to-right with 1-based inclusive spans on cleaned,
+  explicit hints like "Did you mean the digit 0?" / "Did you mean the letter
+  O?", and null only the affected field(s).
+  - Notes & FLC: notes only on valid lines (listed-private, zero-registration).
+  FLC sets type.caveat (non-empty string) and adds no note.
+  - Duplicates: duplicateOf points to the first 1-based line with the same
+  cleaned value (including invalid/unknown lines), or null.
+  - Satisfy strict TypeScript (noUncheckedIndexedAccess, noUnusedLocals,
+  noUnusedParameters).
+
+  After writing src/parser.ts, run npm test and npm run build and report any
+  remaining failures.
+
+● I'll check how the sample data spells state names, offices, type labels and
+  the FLC caveat, so the parser's output matches the page.
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now I'll write the parser.
+
+● Write(src\parser.ts)
+  ⎿  Added 432 lines, removed 4 lines
+        1 -import type { CheckList } from './contract';                  
+        1 +import { CIN_LENGTH, CIN_PARTS } from './contract';           
+        2 +import type {                                                 
+        3 +  CheckList,                                                  
+        4 +  CompanyFields,                                              
+        5 +  CompanyResult,                                              
+        6 +  LineError,                                                  
+        7 +  LineNote,                                                   
+        8 +  LineResult,                                                 
+        9 +  LlpResult,                                                  
+       10 +  Span,                                                       
+       11 +  StateField,                                                 
+       12 +  TypeField,                                                  
+       13 +  UnknownResult,                                              
+       14 +} from './contract';                                          
+       15 
+        3 -/** Stub: replace with the real parser. Typed against the cont
+          -ract so callers type-check. */                                
+        4 -export const checkList: CheckList = (_text, _options) => {    
+        5 -  throw new Error('checkList is not implemented yet');        
+       16 +const LLPIN_LENGTH = 7;                                       
+       17 +/** Letters before the hyphen in an LLPIN, e.g. "AAA" in "AAA-
+          +1234". */                                                     
+       18 +const LLPIN_PREFIX = 3;                                       
+       19 +const MIN_YEAR = 1850;                                        
+       20 +                                                              
+       21 +// -----------------------------------------------------------
+          +----------------                                              
+       22 +// Reference data                                             
+       23 +// -----------------------------------------------------------
+          +----------------                                              
+       24 +                                                              
+       25 +const STATES: Record<string, { name: string; office: string | 
+          +null }> = {                                                   
+       26 +  AN: { name: 'Andaman and Nicobar Islands', office: null },  
+       27 +  AP: { name: 'Andhra Pradesh', office: null },               
+       28 +  AR: { name: 'Arunachal Pradesh', office: null },            
+       29 +  AS: { name: 'Assam', office: null },                        
+       30 +  BR: { name: 'Bihar', office: null },                        
+       31 +  CH: { name: 'Chandigarh', office: null },                   
+       32 +  CT: { name: 'Chhattisgarh', office: null },                 
+       33 +  DL: { name: 'Delhi', office: null },                        
+       34 +  DN: { name: 'Dadra and Nagar Haveli', office: null },       
+       35 +  GA: { name: 'Goa', office: null },                          
+       36 +  GJ: { name: 'Gujarat', office: null },                      
+       37 +  HP: { name: 'Himachal Pradesh', office: null },             
+       38 +  HR: { name: 'Haryana', office: null },                      
+       39 +  JH: { name: 'Jharkhand', office: null },                    
+       40 +  JK: { name: 'Jammu and Kashmir', office: null },            
+       41 +  KA: { name: 'Karnataka', office: null },                    
+       42 +  KL: { name: 'Kerala', office: null },                       
+       43 +  LD: { name: 'Lakshadweep', office: null },                  
+       44 +  MH: { name: 'Maharashtra', office: null },                  
+       45 +  ML: { name: 'Meghalaya', office: null },                    
+       46 +  MN: { name: 'Manipur', office: null },                      
+       47 +  MP: { name: 'Madhya Pradesh', office: null },               
+       48 +  MZ: { name: 'Mizoram', office: null },                      
+       49 +  NL: { name: 'Nagaland', office: null },                     
+       50 +  OR: { name: 'Odisha', office: null },                       
+       51 +  PB: { name: 'Punjab', office: null },                       
+       52 +  PY: { name: 'Puducherry', office: null },                   
+       53 +  RJ: { name: 'Rajasthan', office: null },                    
+       54 +  SK: { name: 'Sikkim', office: null },                       
+       55 +  TG: { name: 'Telangana', office: null },                    
+       56 +  TN: { name: 'Tamil Nadu', office: null },                   
+       57 +  TR: { name: 'Tripura', office: null },                      
+       58 +  TZ: { name: 'Tamil Nadu', office: 'Coimbatore' },           
+       59 +  UP: { name: 'Uttar Pradesh', office: null },                
+       60 +  UR: { name: 'Uttarakhand', office: null },                  
+       61 +  UW: { name: 'Uttar Pradesh', office: 'Uttar Pradesh-II' },  
+       62 +  WB: { name: 'West Bengal', office: null },                  
+       63  };
+       64 +                                                              
+       65 +/** Codes people often write that are not used in CINs. */    
+       66 +const STATE_HINTS: Record<string, string> = {                 
+       67 +  CG: 'Chhattisgarh is normally CT.',                         
+       68 +  UK: 'Uttarakhand is normally UR.',                          
+       69 +  TS: 'Telangana is normally TG.',                            
+       70 +  OD: 'Odisha is normally OR.',                               
+       71 +};                                                            
+       72 +                                                              
+       73 +const FLC_CAVEAT =                                            
+       74 +  'Sources disagree on the rest of FLC. Most say subsidiary of
+          + a foreign company, one says financial lease company. This is 
+          +unverified.';                                                 
+       75 +                                                              
+       76 +const TYPES: Record<string, { label: string; caveat: string | 
+          +null }> = {                                                   
+       77 +  PLC: { label: 'Public company', caveat: null },             
+       78 +  PTC: { label: 'Private company', caveat: null },            
+       79 +  OPC: { label: 'One-person company', caveat: null },         
+       80 +  NPL: { label: 'Not-for-profit company (Section 8)', caveat: 
+          +null },                                                       
+       81 +  GOI: { label: 'Central government company', caveat: null }, 
+       82 +  SGC: { label: 'State government company', caveat: null },   
+       83 +  GAP: { label: 'Public company limited by guarantee', caveat:
+          + null },                                                      
+       84 +  GAT: { label: 'Private company limited by guarantee', caveat
+          +: null },                                                     
+       85 +  ULL: { label: 'Unlimited public company', caveat: null },   
+       86 +  ULT: { label: 'Unlimited private company', caveat: null },  
+       87 +  FTC: { label: 'Private company, subsidiary of a foreign comp
+          +any', caveat: null },                                         
+       88 +  FLC: { label: 'Public company', caveat: FLC_CAVEAT },       
+       89 +};                                                            
+       90 +                                                              
+       91 +/** Private types that contradict a listed (L) CIN. */        
+       92 +const PRIVATE_TYPES = new Set(['PTC', 'OPC', 'FTC', 'GAT', 'UL
+          +T']);                                                         
+       93 +                                                              
+       94 +/** Characters that are easily typed in place of one another. 
+          +*/                                                            
+       95 +const LETTER_FOR_DIGIT: Record<string, string> = { '0': 'O', '
+          +1': 'I', '2': 'Z', '5': 'S', '6': 'G', '8': 'B' };            
+       96 +const DIGIT_FOR_LETTER: Record<string, string> = {            
+       97 +  O: '0', D: '0', Q: '0', I: '1', L: '1', Z: '2', S: '5', G: '
+          +6', B: '8',                                                   
+       98 +};                                                            
+       99 +                                                              
+      100 +type CharKind = 'letter' | 'digit';                           
+      101 +type PartId = (typeof CIN_PARTS)[number]['id'];               
+      102 +                                                              
+      103 +const PART_KIND: Record<PartId, CharKind> = {                 
+      104 +  listing: 'letter',                                          
+      105 +  industry: 'digit',                                          
+      106 +  state: 'letter',                                            
+      107 +  year: 'digit',                                              
+      108 +  type: 'letter',                                             
+      109 +  registration: 'digit',                                      
+      110 +};                                                            
+      111 +                                                              
+      112 +// -----------------------------------------------------------
+          +----------------                                              
+      113 +// Small helpers                                              
+      114 +// -----------------------------------------------------------
+          +----------------                                              
+      115 +                                                              
+      116 +const isDigit = (ch: string) => ch >= '0' && ch <= '9';       
+      117 +const span = (start: number, end: number): Span => ({ start, e
+          +nd });                                                        
+      118 +const plural = (n: number, one: string, many: string) => (n ==
+          += 1 ? one : many);                                            
+      119 +                                                              
+      120 +function lineError(code: LineError['code'], message: string, h
+          +int: string | null = null, at: Span | null = null): LineError 
+          +{                                                             
+      121 +  return { code, message, hint, span: at };                   
+      122 +}                                                             
+      123 +                                                              
+      124 +/** One 'character' error for each position in start..end (1-b
+          +ased) of the wrong kind. */                                   
+      125 +function characterErrors(s: string, start: number, end: number
+          +, kind: CharKind): LineError[] {                              
+      126 +  const errors: LineError[] = [];                             
+      127 +  for (let pos = start; pos <= end; pos++) {                  
+      128 +    const ch = s[pos - 1] ?? '';                              
+      129 +    if (kind === 'digit' && !isDigit(ch)) {                   
+      130 +      const fix = DIGIT_FOR_LETTER[ch];                       
+      131 +      errors.push(                                            
+      132 +        lineError(                                            
+      133 +          'character',                                        
+      134 +          `Character ${pos} is the letter ${ch}. It should be 
+          +a digit.`,                                                    
+      135 +          fix ? `Did you mean the digit ${fix}?` : null,      
+      136 +          span(pos, pos),                                     
+      137 +        ),                                                    
+      138 +      );                                                      
+      139 +    } else if (kind === 'letter' && isDigit(ch)) {            
+      140 +      const fix = LETTER_FOR_DIGIT[ch];                       
+      141 +      errors.push(                                            
+      142 +        lineError(                                            
+      143 +          'character',                                        
+      144 +          `Character ${pos} is the digit ${ch}. It should be a
+          + letter.`,                                                    
+      145 +          fix ? `Did you mean the letter ${fix}?` : null,     
+      146 +          span(pos, pos),                                     
+      147 +        ),                                                    
+      148 +      );                                                      
+      149 +    }                                                         
+      150 +  }                                                           
+      151 +  return errors;                                              
+      152 +}                                                             
+      153 +                                                              
+      154 +function lengthError(count: number, expected: number, what: st
+          +ring, extra = ''): LineError {                                
+      155 +  const diff = Math.abs(count - expected);                    
+      156 +  const tail =                                                
+      157 +    count < expected                                          
+      158 +      ? `${diff} ${plural(diff, 'is', 'are')} missing`        
+      159 +      : `${diff} ${plural(diff, 'is', 'are')} extra`;         
+      160 +  return lineError(                                           
+      161 +    'length',                                                 
+      162 +    `This has ${count} ${plural(count, 'character', 'character
+          +s')}${extra}. ${what} has ${expected}, so ${tail}.`,          
+      163 +  );                                                          
+      164 +}                                                             
+      165 +                                                              
+      166 +// -----------------------------------------------------------
+          +----------------                                              
+      167 +// Clean-up                                                   
+      168 +// -----------------------------------------------------------
+          +----------------                                              
+      169 +                                                              
+      170 +const QUOTE_CHARS = `"'\`“”‘’`;                               
+      171 +const LEADING_QUOTES = new RegExp(`^[${QUOTE_CHARS}]+`);      
+      172 +const TRAILING_QUOTES = new RegExp(`[${QUOTE_CHARS}]+$`);     
+      173 +                                                              
+      174 +/** Strips trailing commas and surrounding quotes, repeatedly,
+          + so `"X",` becomes `X`. */                                    
+      175 +function stripWrapping(s: string): string {                   
+      176 +  let prev: string;                                           
+      177 +  do {                                                        
+      178 +    prev = s;                                                 
+      179 +    s = s.replace(/,+\s*$/, '').trim();                       
+      180 +    s = s.replace(LEADING_QUOTES, '').replace(TRAILING_QUOTES,
+          + '').trim();                                                  
+      181 +  } while (s !== prev);                                       
+      182 +  return s;                                                   
+      183 +}                                                             
+      184 +                                                              
+      185 +/** Letters, digits, spaces and hyphens removed, upper-cased. 
+          +*/                                                            
+      186 +const compactOf = (s: string) => s.replace(/[\s-]+/g, '').toUp
+          +perCase();                                                    
+      187 +                                                              
+      188 +function hasMultipleValues(s: string): boolean {              
+      189 +  const byDelimiter = s                                       
+      190 +    .split(/[,;|]/)                                           
+      191 +    .map(stripWrapping)                                       
+      192 +    .filter((p) => p !== '');                                 
+      193 +  if (byDelimiter.length > 1) return true;                    
+      194 +                                                              
+      195 +  const tokens = s.split(/\s+/);                              
+      196 +  return (                                                    
+      197 +    tokens.length > 1 &&                                      
+      198 +    tokens.every((t) => {                                     
+      199 +      const c = compactOf(t);                                 
+      200 +      return /^[A-Z0-9]+$/.test(c) && (c.length === CIN_LENGTH
+          + || c.length === LLPIN_LENGTH);                               
+      201 +    })                                                        
+      202 +  );                                                          
+      203 +}                                                             
+      204 +                                                              
+      205 +// -----------------------------------------------------------
+          +----------------                                              
+      206 +// CIN                                                        
+      207 +// -----------------------------------------------------------
+          +----------------                                              
+      208 +                                                              
+      209 +function checkCin(c: string, currentYear: number): Pick<Compan
+          +yResult, 'errors' | 'notes' | 'fields'> {                     
+      210 +  if (c.length !== CIN_LENGTH) {                              
+      211 +    return { errors: [lengthError(c.length, CIN_LENGTH, 'A CIN
+          +')], notes: [], fields: null };                               
+      212 +  }                                                           
+      213 +                                                              
+      214 +  const errors: LineError[] = [];                             
+      215 +  const fields: CompanyFields = {                             
+      216 +    listing: null,                                            
+      217 +    industryCode: null,                                       
+      218 +    state: null,                                              
+      219 +    year: null,                                               
+      220 +    type: null,                                               
+      221 +    registrationNumber: null,                                 
+      222 +  };                                                          
+      223 +                                                              
+      224 +  for (const part of CIN_PARTS) {                             
+      225 +    const text = c.slice(part.start - 1, part.end);           
+      226 +    const charErrors = characterErrors(c, part.start, part.end
+          +, PART_KIND[part.id]);                                        
+      227 +    if (charErrors.length > 0) {                              
+      228 +      errors.push(...charErrors);                             
+      229 +      continue;                                               
+      230 +    }                                                         
+      231 +    const at = span(part.start, part.end);                    
+      232 +                                                              
+      233 +    switch (part.id) {                                        
+      234 +      case 'listing':                                         
+      235 +        if (text === 'L') fields.listing = 'listed';          
+      236 +        else if (text === 'U') fields.listing = 'unlisted';   
+      237 +        else                                                  
+      238 +          errors.push(                                        
+      239 +            lineError('listing', `The first character is ${tex
+          +t}. It should be L (listed) or U (unlisted).`, null, at),     
+      240 +          );                                                  
+      241 +        break;                                                
+      242 +      case 'industry':                                        
+      243 +        fields.industryCode = text;                           
+      244 +        break;                                                
+      245 +      case 'state': {                                         
+      246 +        const state = STATES[text];                           
+      247 +        if (state) fields.state = { code: text, ...state } sat
+          +isfies StateField;                                            
+      248 +        else                                                  
+      249 +          errors.push(                                        
+      250 +            lineError('state', `${text} is not a state code we
+          + recognise in CINs.`, STATE_HINTS[text] ?? null, at),         
+      251 +          );                                                  
+      252 +        break;                                                
+      253 +      }                                                       
+      254 +      case 'year': {                                          
+      255 +        const year = Number(text);                            
+      256 +        if (year < MIN_YEAR)                                  
+      257 +          errors.push(lineError('year', `The year is ${year}, 
+          +which is before ${MIN_YEAR}.`, null, at));                    
+      258 +        else if (year > currentYear)                          
+      259 +          errors.push(lineError('year', `The year is ${year}, 
+          +which is in the future.`, null, at));                         
+      260 +        else fields.year = year;                              
+      261 +        break;                                                
+      262 +      }                                                       
+      263 +      case 'type': {                                          
+      264 +        const type = TYPES[text];                             
+      265 +        if (type) fields.type = { code: text, ...type } satisf
+          +ies TypeField;                                                
+      266 +        else errors.push(lineError('type', `${text} is not a c
+          +ompany type we recognise.`, null, at));                       
+      267 +        break;                                                
+      268 +      }                                                       
+      269 +      case 'registration':                                    
+      270 +        fields.registrationNumber = text;                     
+      271 +        break;                                                
+      272 +    }                                                         
+      273 +  }                                                           
+      274 +                                                              
+      275 +  const notes: LineNote[] = [];                               
+      276 +  if (errors.length === 0) {                                  
+      277 +    const listingPart = CIN_PARTS[0];                         
+      278 +    const typePart = CIN_PARTS[4];                            
+      279 +    const registrationPart = CIN_PARTS[5];                    
+      280 +    if (fields.listing === 'listed' && fields.type && PRIVATE_
+          +TYPES.has(fields.type.code)) {                                
+      281 +      notes.push({                                            
+      282 +        code: 'listed-private',                               
+      283 +        message: `The first letter, L, says listed. The type, 
+          +${fields.type.code}, says private. A private company can’t be 
+          +listed.`,                                                     
+      284 +        spans: [span(listingPart.start, listingPart.end), span
+          +(typePart.start, typePart.end)],                              
+      285 +      });                                                     
+      286 +    }                                                         
+      287 +    if (fields.registrationNumber === '000000') {             
+      288 +      notes.push({                                            
+      289 +        code: 'zero-registration',                            
+      290 +        message: 'The registration number is 000000. Real regi
+          +stration numbers start at 000001.',                           
+      291 +        spans: [span(registrationPart.start, registrationPart.
+          +end)],                                                        
+      292 +      });                                                     
+      293 +    }                                                         
+      294 +  }                                                           
+      295 +                                                              
+      296 +  return { errors, notes, fields };                           
+      297 +}                                                             
+      298 +                                                              
+      299 +// -----------------------------------------------------------
+          +----------------                                              
+      300 +// LLPIN                                                      
+      301 +// -----------------------------------------------------------
+          +----------------                                              
+      302 +                                                              
+      303 +function checkLlpin(cleaned: string, compact: string): LineErr
+          +or[] {                                                        
+      304 +  if (compact.length !== LLPIN_LENGTH) {                      
+      305 +    return [lengthError(compact.length, LLPIN_LENGTH, 'An LLPI
+          +N', ', not counting the hyphen')];                            
+      306 +  }                                                           
+      307 +  // cleaned is "XXX-NNNN": letters at 1..3, hyphen at 4, digi
+          +ts at 5..8.                                                   
+      308 +  return [                                                    
+      309 +    ...characterErrors(cleaned, 1, LLPIN_PREFIX, 'letter'),   
+      310 +    ...characterErrors(cleaned, LLPIN_PREFIX + 2, LLPIN_LENGTH
+          + + 1, 'digit'),                                               
+      311 +  ];                                                          
+      312 +}                                                             
+      313 +                                                              
+      314 +// -----------------------------------------------------------
+          +----------------                                              
+      315 +// One line                                                   
+      316 +// -----------------------------------------------------------
+          +----------------                                              
+      317 +                                                              
+      318 +type Base = { line: number; raw: string; duplicateOf: null }; 
+      319 +                                                              
+      320 +function unknown(base: Base, trimmed: string, error: LineError
+          +): UnknownResult {                                            
+      321 +  return {                                                    
+      322 +    ...base,                                                  
+      323 +    kind: 'unknown',                                          
+      324 +    cleaned: trimmed,                                         
+      325 +    showReadAs: false,                                        
+      326 +    verdict: 'invalid',                                       
+      327 +    errors: [error],                                          
+      328 +    notes: [],                                                
+      329 +    fields: null,                                             
+      330 +  };                                                          
+      331 +}                                                             
+      332 +                                                              
+      333 +function checkLine(raw: string, line: number, currentYear: num
+          +ber): LineResult {                                            
+      334 +  const base: Base = { line, raw, duplicateOf: null };        
+      335 +  const trimmed = raw.trim();                                 
+      336 +  const s = stripWrapping(trimmed);                           
+      337 +  const stripped = s !== trimmed;                             
+      338 +                                                              
+      339 +  if (hasMultipleValues(s)) {                                 
+      340 +    return unknown(                                           
+      341 +      base,                                                   
+      342 +      trimmed,                                                
+      343 +      lineError('multiple-values', 'There is more than one val
+          +ue on this line.', 'Put one number on each line.'),           
+      344 +    );                                                        
+      345 +  }                                                           
+      346 +                                                              
+      347 +  const compact = compactOf(s);                               
+      348 +  const notRecognised = () =>                                 
+      349 +    unknown(                                                  
+      350 +      base,                                                   
+      351 +      trimmed,                                                
+      352 +      lineError(                                              
+      353 +        'unrecognised',                                       
+      354 +        'This is not a CIN or an LLPIN.',                     
+      355 +        'A CIN looks like L17110MH1973PLC019786. An LLPIN look
+          +s like AAA-1234.',                                            
+      356 +      ),                                                      
+      357 +    );                                                        
+      358 +                                                              
+      359 +  if (!/^[A-Z0-9]+$/.test(compact)) return notRecognised();   
+      360 +                                                              
+      361 +  if (/^F\d{5}$/.test(compact)) {                             
+      362 +    return unknown(                                           
+      363 +      base,                                                   
+      364 +      trimmed,                                                
+      365 +      lineError('foreign-company', 'This looks like a foreign 
+          +company number (FCRN), not a CIN or LLPIN.'),                 
+      366 +    );                                                        
+      367 +  }                                                           
+      368 +                                                              
+      369 +  const digitCount = [...compact].filter(isDigit).length;     
+      370 +  const looksLikeCin = compact.length >= CIN_LENGTH - 6 && com
+          +pact.length <= CIN_LENGTH + 6 && digitCount >= 8;             
+      371 +  const looksLikeLlpin =                                      
+      372 +    compact.length === LLPIN_LENGTH ||                        
+      373 +    (compact.length >= LLPIN_LENGTH - 3 &&                    
+      374 +      compact.length <= LLPIN_LENGTH + 3 &&                   
+      375 +      (s.includes('-') || /^[A-Z]{3}/.test(compact)));        
+      376 +                                                              
+      377 +  if (looksLikeCin) {                                         
+      378 +    const cleaned = compact;                                  
+      379 +    const { errors, notes, fields } = checkCin(cleaned, curren
+          +tYear);                                                       
+      380 +    const result: CompanyResult = {                           
+      381 +      ...base,                                                
+      382 +      kind: 'company',                                        
+      383 +      cleaned,                                                
+      384 +      showReadAs: stripped || cleaned !== s.toUpperCase(),    
+      385 +      verdict: errors.length === 0 ? 'valid' : 'invalid',     
+      386 +      errors,                                                 
+      387 +      notes,                                                  
+      388 +      fields,                                                 
+      389 +    };                                                        
+      390 +    return result;                                            
+      391 +  }                                                           
+      392 +                                                              
+      393 +  if (looksLikeLlpin) {                                       
+      394 +    const cleaned =                                           
+      395 +      compact.length === LLPIN_LENGTH                         
+      396 +        ? `${compact.slice(0, LLPIN_PREFIX)}-${compact.slice(L
+          +LPIN_PREFIX)}`                                                
+      397 +        : s.replace(/\s+/g, '').toUpperCase();                
+      398 +    const errors = checkLlpin(cleaned, compact);              
+      399 +    const result: LlpResult = {                               
+      400 +      ...base,                                                
+      401 +      kind: 'llp',                                            
+      402 +      cleaned,                                                
+      403 +      showReadAs: stripped || cleaned !== s.toUpperCase(),    
+      404 +      verdict: errors.length === 0 ? 'valid' : 'invalid',     
+      405 +      errors,                                                 
+      406 +      notes: [],                                              
+      407 +      fields: null,                                           
+      408 +    };                                                        
+      409 +    return result;                                            
+      410 +  }                                                           
+      411 +                                                              
+      412 +  return notRecognised();                                     
+      413 +}                                                             
+      414 +                                                              
+      415 +// -----------------------------------------------------------
+          +----------------                                              
+      416 +// The list                                                   
+      417 +// -----------------------------------------------------------
+          +----------------                                              
+      418 +                                                              
+      419 +export const checkList: CheckList = (text, options) => {      
+      420 +  const results: LineResult[] = [];                           
+      421 +  const firstLineFor = new Map<string, number>();             
+      422 +                                                              
+      423 +  text.split(/\r\n|\r|\n/).forEach((raw, index) => {          
+      424 +    if (raw.trim() === '') return;                            
+      425 +    const line = index + 1;                                   
+      426 +    const result = checkLine(raw, line, options.currentYear); 
+      427 +    const first = firstLineFor.get(result.cleaned);           
+      428 +    if (first === undefined) firstLineFor.set(result.cleaned, 
+          +line);                                                        
+      429 +    else result.duplicateOf = first;                          
+      430 +    results.push(result);                                     
+      431 +  });                                                         
+      432 +                                                              
+      433 +  return results;                                             
+      434 +};                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've written the parser in src/parser.ts (cin-checker/src/parser.ts). npm test
+  passes all 53 tests and npm run build succeeds, with no type errors under the
+  strict settings. I didn't touch src/contract.ts, src/check.ts or src/sample/,
+  so the page still shows sample data until you make the swap in check.ts.
+
+  It follows the rules you listed. A few choices go beyond what the tests check:
+
+  - Telling CINs, LLPINs and other text apart. After spaces and hyphens are
+    removed:
+    - 15 to 27 characters with at least 8 digits is treated as a CIN.
+    - Exactly 7 characters is treated as an LLPIN. So is 4 to 10 characters that
+      has a hyphen or starts with 3 letters.
+    - F followed by 5 digits is a foreign company number.
+    - Anything else is unrecognised.
+  - Multiple values. A line counts as having multiple values if it splits on ,,
+    ; or | into more than one value. It also counts if it is several
+    space-separated tokens that are each a full CIN or LLPIN. So L17110 MH 1973
+    PLC 019786 stays a single CIN.
+  - Wording. The error messages, hints, state names and type labels (including
+    the FLC caveat) match your sample data, so the page reads the same once you
+    connect the parser. Hints use common lookalikes: O/D/Q ↔ 0, I/L ↔ 1, Z ↔ 2,
+    S ↔ 5, G ↔ 6, B ↔ 8.
+
+  Two things need your judgement:
+
+  - Lists to verify. I wrote the lists of state codes and type codes from my own
+    knowledge. The sample's UW and TZ offices are included, and CG, UK, TS and
+    OD get a "normally …" hint. Check these lists against an MCA source before
+    you rely on them.
+  - Repeated errors. A CIN with several wrong characters in one part, such as a
+    state of M1, gets one character error per wrong position, rather than a
+    single error for the part.
+
+> Implement checkList (typed as CheckList) in src/parser.ts so all tests in
+  src/parser.test.ts pass. Do not edit src/contract.ts, src/check.ts, or
+  src/sample/.
+
+  Follow these exact rules:
+  - Use CIN_LENGTH and CIN_PARTS from ./contract; never call new Date(), use
+  options.currentYear (bounds: 1850..options.currentYear).
+  - Preserve 1-based line numbers across LF/CRLF, skipping
+  blank/whitespace-only lines without emitting results.
+  - Clean-up & showReadAs:
+    - Trim outer whitespace; strip surrounding quotes and trailing commas only
+  when present.
+    - Set showReadAs to true only when stripping quotes/commas actually changed
+  the text OR internal spaces/LLPIN hyphens were added/changed (case-only and
+  outer-trim-only stay false).
+    - For unknown lines, cleaned is trimmed raw text (case preserved).
+  - LLPIN: normalize 7-alnum values to AAA-1234 (positions 5-8 for digits);
+  length error messages count chars excluding the hyphen; LlpResult.fields is
+  null.
+  - Length errors: single error with span: null and fields: null.
+  - CIN errors: report left-to-right with 1-based inclusive spans on cleaned,
+  explicit hints like "Did you mean the digit 0?" / "Did you mean the letter
+  O?", and null only the affected field(s).
+  - Notes & FLC: notes only on valid lines (listed-private, zero-registration).
+  FLC sets type.caveat (non-empty string) and adds no note.
+  - Duplicates: duplicateOf points to the first 1-based line with the same
+  cleaned value (including invalid/unknown lines), or null.
+  - Satisfy strict TypeScript (noUncheckedIndexedAccess, noUnusedLocals,
+  noUnusedParameters).
+
+  After writing src/parser.ts, run npm test and npm run build and report any
+  remaining failures.
+
+● This is the same request I just finished. I'll re-run both commands to make
+  sure nothing has changed since.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● There are no remaining failures. The parser I wrote in src/parser.ts
+  (cin-checker/src/parser.ts) for your previous message already covers this
+  request, so I didn't change anything.
+
+  I re-ran both commands just now:
+  - npm test: all 53 tests pass.
+  - npm run build: the type-check passes under the strict settings and the build
+    succeeds.
+
+  The parser never reads the system clock; the year limit comes only from
+  options.currentYear. src/contract.ts, src/check.ts and src/sample/ are
+  untouched.
+
+  If you were expecting something different from the first run, tell me which
+  rule to look at again.
+
+> First, run the adversarial audit WITHOUT editing src/contract.ts,
+  src/parser.ts, or src/parser.test.ts:
+  1. List 5-8 nasty inputs that could still break src/parser.ts
+  (zero-width/Unicode spaces, Feb 2026 ROC codes DC/MR/ME/UW/WR/TZ/LH,
+  5,000-line latency, boundary years, mixed delimiters, etc.).
+  2. Check if any file in src/components/ or src/App.tsx still imports from
+  ./sample or assumes USING_SAMPLE_DATA === true.
+  3. Confirm whether package.json still has --passWithNoTests.
+
+  Then, once the audit is reported, complete these integration steps:
+  4. Edit package.json to remove --passWithNoTests from "test" so it is "vitest
+  run".
+  5. Wire up src/check.ts with these exact lines:
+     export { checkList } from './parser';
+     export const USING_SAMPLE_DATA = false;
+  6. Delete src/sample/ (as noted in README.md) and confirm no broken imports
+  remain.
+  7. Run npm test, npm run contrast, and npm run build, and summarize the
+  outputs.
+
+● I'll start with the audit. First I'll look at the components, App.tsx,
+  package.json, and which tools I can use to try inputs against the parser.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Nothing in src/components/ references the sample data, so I'm bundling the
+  parser into a scratch file and running the risky inputs against it next.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The audit is complete. Now I'll do the integration steps.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Write(src\check.ts)
+  ⎿  Added 3 lines, removed 10 lines
+       1 -/**                                                            
+       2 - * The only place the page touches the parser.                 
+       3 - *                                                             
+       4 - * To connect the real parser, replace the two lines below with
+         -:                                                              
+       5 - *                                                             
+       6 - *   export { checkList } from './parser';                     
+       7 - *   export const USING_SAMPLE_DATA = false;                   
+       8 - */                                                            
+       9 -export { sampleCheckList as checkList } from './sample/sampleRe
+         -sults';                                                        
+      10 -export const USING_SAMPLE_DATA: boolean = true;                
+       1 +/** The only place the page touches the parser. */             
+       2 +export { checkList } from './parser';                          
+       3 +export const USING_SAMPLE_DATA = false;                        
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The audit found real problems in the parser, which I haven't fixed because you
+  said not to edit it. The integration is done and all three commands pass.
+
+  Audit
+
+  I tried each input against a bundled copy of src/parser.ts.
+
+  #: 1
+  Input: A long single line: "A" + 50,000 commas + "B", or a line ending in
+    30,000 " ,"
+  What happens: 3.3 s and 2.9 s on that one line. The comma-stripping pattern
+    in stripWrapping gets very slow as the line grows, and the browser tab
+    freezes while it runs
+  How bad: High: one bad paste locks the page
+  ────────────────────────────────────────
+  #: 2
+  Input: ROC codes MR, DC, ME, WR, LH
+  What happens: All reported as a state error. MR is the example code in
+    contract.ts itself (Maharashtra, Mumbai-II), so it is definitely wrongly
+    rejected. UW and TZ pass, because I added them from the sample data. I
+    can't confirm the full Feb 2026 code list, so please give me the
+    authoritative one
+  How bad: High
+  ────────────────────────────────────────
+  #: 3
+  Input: Zero-width space (L17110MH1973PLC\u200B019786), common when copying
+    from web pages
+  What happens: Reported as unrecognised instead of a valid CIN
+  How bad: Medium
+  ────────────────────────────────────────
+  #: 4
+  Input: Unicode dashes (AAA–1234 with an en dash, or a non-breaking hyphen)
+  What happens: Reported as unrecognised. Word and Outlook replace hyphens
+    with these automatically
+  How bad: Medium
+  ────────────────────────────────────────
+  #: 5
+  Input: Trailing semicolon (L17110MH1973PLC019786;), as in a
+    semicolon-separated export
+  What happens: Reported as unrecognised, because only trailing commas are
+    stripped
+  How bad: Medium
+  ────────────────────────────────────────
+  #: 6
+  Input: Full-width characters (ＡＡＡ-１２３４), from Asian input methods
+  What happens: Reported as unrecognised
+  How bad: Low
+  ────────────────────────────────────────
+  #: 7
+  Input: Dots or slashes as separators (L17110.MH.1973…, AAA/1234)
+  What happens: Reported as unrecognised
+  How bad: Low
+
+  These held up:
+  - 5,000 normal lines: checked in 28 ms.
+  - Boundary years: 1850 and 2026 pass, and 1849 and 2027 fail, as expected.
+  - Other inputs: a byte-order mark, a non-breaking space, CR-only line breaks,
+    and mixed ;/|/tab delimiters all behave correctly.
+
+  Components: nothing in src/components/ referred to the sample. App.tsx
+  imported only from ./check, and it shows the "Sample data" banner only while
+  USING_SAMPLE_DATA is true, so it works unchanged with false.
+
+  --passWithNoTests: it was still set at audit time.
+
+  Integration
+
+  - package.json: "test" is now "vitest run".
+  - src/check.ts: it now has your two exact lines. I also shortened its header
+    comment to one line, because the old "to connect the real parser…"
+    instructions no longer applied.
+  - src/sample/: deleted. A search of src, index.html and vite.config.ts finds
+    no references left.
+
+  Results
+
+  ┌───────────────┬─────────────────────────────────────────────────────────┐
+  │    Command    │                         Result                          │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ npm test      │ 53/53 tests pass                                        │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ npm run       │ All 15 colour pairs pass WCAG AA (lowest 3.24:1 against │
+  │ contrast      │  a 3:1 requirement)                                     │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ npm run build │ Type-check clean and build succeeded                    │
+  └───────────────┴─────────────────────────────────────────────────────────┘
+
+  README.md is now out of date: it still says the page runs on sample data,
+  lists the connection steps, and mentions the ?sample=long and ?sample=wrong
+  previews, which no longer exist.
+
+  Should I fix audit items 1 to 5 in the parser, with a test for each, and
+  update the README?
+
+> Yes—fix audit items 1 to 5 in src/parser.ts (leave fullwidth chars and
+  dot/slash separators out for now), add a Vitest test for each in
+  src/parser.test.ts, and update README.md so it no longer claims the app uses
+  sample data, lists the old connection steps, or mentions ?sample=long /
+  ?sample=wrong.
+
+  Keep these constraints:
+  - Do not edit src/contract.ts or src/check.ts.
+  - Make comma/quote stripping linear-time (no catastrophic backtracking on 50k
+  commas).
+  - Preserve showReadAs semantics (true only when stripping/normalization
+  actually changed the value, not outer trim or case alone).
+  - For ROC codes (DC, MR, ME, WR, LH, plus UW/TZ), only add codes you can
+  verify cleanly from the repo/contract context; flag any unverified code in
+  your summary.
+
+  After editing, run npm test, npm run contrast, and npm run build and share
+  the summary.
+
+● I'll first search the repo for any mention of the ROC codes, so I only add the
+  ones the project itself backs up.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Only MR is backed by the repo, while UW and TZ came from sample data I've
+  since deleted and DC, ME, WR and LH appear nowhere. I'm adding MR, keeping UW
+  and TZ, and flagging the rest before moving on to the parser edits. · summary
+
+● Update(src\parser.ts)
+  ⎿  Added 1 line
+      45    ML: { name: 'Meghalaya', office: null },
+      46    MN: { name: 'Manipur', office: null },
+      47    MP: { name: 'Madhya Pradesh', office: null },
+      48 +  MR: { name: 'Maharashtra', office: 'Mumbai-II' }, // from the
+         + StateField example in contract.ts                             
+      49    MZ: { name: 'Mizoram', office: null },
+      50    NL: { name: 'Nagaland', office: null },
+      51    OR: { name: 'Odisha', office: null },
+
+● Update(src\parser.ts)
+  ⎿  Added 30 lines, removed 11 lines
+      168  // Clean-up
+      169  // -----------------------------------------------------------
+           ----------------
+      170 
+      171 -const QUOTE_CHARS = `"'\`“”‘’`;                               
+      172 -const LEADING_QUOTES = new RegExp(`^[${QUOTE_CHARS}]+`);      
+      173 -const TRAILING_QUOTES = new RegExp(`[${QUOTE_CHARS}]+$`);     
+      171 +const QUOTE_CHARS = new Set([...`"'\`“”‘’`]);                 
+      172 +/** Trailing separators left by spreadsheet and CSV exports. *
+          +/                                                             
+      173 +const TRAILING_SEPARATORS = new Set([',', ';']);              
+      174 +const isSpace = (ch: string) => /\s/.test(ch);                
+      175 
+      175 -/** Strips trailing commas and surrounding quotes, repeatedly,
+          - so `"X",` becomes `X`. */                                    
+      176 +/**                                                           
+      177 + * Strips surrounding quotes and trailing commas or semicolons
+          +, in any mix,                                                 
+      178 + * so `"X",` and `'X';` become `X`. Two index scans, so linear
+          + in the length                                                
+      179 + * of the line: no regex backtracking on long runs of commas. 
+      180 + */                                                           
+      181  function stripWrapping(s: string): string {
+      177 -  let prev: string;                                           
+      178 -  do {                                                        
+      179 -    prev = s;                                                 
+      180 -    s = s.replace(/,+\s*$/, '').trim();                       
+      181 -    s = s.replace(LEADING_QUOTES, '').replace(TRAILING_QUOTES,
+          - '').trim();                                                  
+      182 -  } while (s !== prev);                                       
+      183 -  return s;                                                   
+      182 +  let start = 0;                                              
+      183 +  let end = s.length;                                         
+      184 +  while (end > start) {                                       
+      185 +    const ch = s[end - 1] ?? '';                              
+      186 +    if (isSpace(ch) || QUOTE_CHARS.has(ch) || TRAILING_SEPARAT
+          +ORS.has(ch)) end--;                                           
+      187 +    else break;                                               
+      188 +  }                                                           
+      189 +  while (start < end) {                                       
+      190 +    const ch = s[start] ?? '';                                
+      191 +    if (isSpace(ch) || QUOTE_CHARS.has(ch)) start++;          
+      192 +    else break;                                               
+      193 +  }                                                           
+      194 +  return s.slice(start, end);                                 
+      195  }
+      196 
+      197 +/** Zero-width characters that survive copying from web pages 
+          +and documents. */                                             
+      198 +const INVISIBLE = /[-‍]/g;                                     
+      199 +/** Hyphen look-alikes: hyphen, non-breaking hyphen, figure, e
+          +n and em dashes, minus. */                                    
+      200 +const DASHES = /[‐-―−﹘﹣－]/g;                               
+      201 +                                                              
+      202 +/** Removes invisible characters and turns dash look-alikes in
+          +to ASCII hyphens. */                                          
+      203 +const normalise = (s: string) => s.replace(INVISIBLE, '').repl
+          +ace(DASHES, '-');                                             
+      204 +                                                              
+      205  /** Letters, digits, spaces and hyphens removed, upper-cased. 
+           */
+      206  const compactOf = (s: string) => s.replace(/[\s-]+/g, '').toUp
+           perCase();
+      207 
+
+● Now I'll use normalise in checkLine.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(src\parser.ts)
+  ⎿  Added 3 lines, removed 1 line
+      353  function checkLine(raw: string, line: number, currentYear: num
+           ber): LineResult {
+      354    const base: Base = { line, raw, duplicateOf: null };
+      355    const trimmed = raw.trim();
+      356 -  const s = stripWrapping(trimmed);                           
+      356 +  // Normalise first, so an invisible character cannot shield 
+          +a quote or comma from stripping.                              
+      357 +  const s = stripWrapping(normalise(trimmed));                
+      358 +  /** Stripping or normalisation changed the text (outer trim 
+          +and case are not counted). */                                 
+      359    const stripped = s !== trimmed;
+      360 
+      361    if (hasMultipleValues(s)) {
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The existing 53 tests still pass. Now I'll add a regression test for each
+  audit item.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 69 tests pass. Next, the README.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Now the three commands, plus the original slow inputs against a fresh build of
+  the parser.
+
+  Ran 1 shell command (ctrl+o to expand)
+● I've fixed all five audit items in src/parser.ts, added a test for each, and
+  updated the README. For the ROC codes, only MR could be confirmed from the
+  repo. npm test passes 69 of 69, npm run contrast passes all 15 colour pairs,
+  and npm run build succeeds. I didn't touch src/contract.ts or src/check.ts.
+
+  Fixes
+
+  #: 1
+  Problem: Long runs of commas froze the page
+  Fix: Quote and comma stripping now scans the line once from each end instead
+    of using a regex
+  Before → after: 50,000 commas: 3,275 ms → 3.5 ms. 30,000 trailing " ,":
+    2,906 ms → 3.7 ms
+  ────────────────────────────────────────
+  #: 2
+  Problem: ROC codes rejected
+  Fix: Added MR (Maharashtra, Mumbai-II)
+  Before → after: MR now valid
+  ────────────────────────────────────────
+  #: 3
+  Problem: Zero-width characters
+  Fix: Removed before checking, so an invisible character can't stop a quote
+    or comma being stripped
+  Before → after: Now a valid CIN, and matches a clean copy as a duplicate
+  ────────────────────────────────────────
+  #: 4
+  Problem: Unicode dashes in LLPINs
+  Fix: En dash, em dash, non-breaking hyphen, minus sign and similar are
+    turned into a normal hyphen
+  Before → after: AAA–1234 now valid
+  ────────────────────────────────────────
+  #: 5
+  Problem: Trailing semicolon
+  Fix: ; is stripped from the end along with commas
+  Before → after: L…019786; now valid. L…; AAA-1234 is still reported as
+    multiple values
+
+  showReadAs is true when stripping, removing invisible characters or replacing
+  dashes changed the text. Trimming the ends and changing case alone still leave
+  it false, and the existing tests for that still pass.
+
+  That has one visible side effect: a line that only had a zero-width space
+  removed shows a "read as" value that looks identical to what was pasted. Tell
+  me if you'd rather keep that case false.
+
+  ROC codes
+
+  ┌────────┬────────────────────────────────────────────────────────────────┐
+  │  Code  │                             Status                             │
+  ├────────┼────────────────────────────────────────────────────────────────┤
+  │ MR     │ Verified: contract.ts itself uses MR as Maharashtra, office    │
+  │        │ Mumbai-II. Added                                               │
+  ├────────┼────────────────────────────────────────────────────────────────┤
+  │        │ Unverified: they came only from the sample data, which is now  │
+  │ UW, TZ │ deleted. I left them in as they were. Check them against an    │
+  │        │ official source                                                │
+  ├────────┼────────────────────────────────────────────────────────────────┤
+  │ DC,    │ Unverified, not added: nothing in the repo mentions them, so   │
+  │ ME,    │ they are still reported as state errors. Send me the official  │
+  │ WR, LH │ list with each code's state and office and I'll add them       │
+  └────────┴────────────────────────────────────────────────────────────────┘
+
+  Tests and README
+
+  - Tests: 16 new tests in an "audit regressions" block in src/parser.test.ts:
+    - The three long inputs each have to finish in under 250 ms.
+    - MR is accepted as Maharashtra, Mumbai-II.
+    - Three kinds of zero-width character are removed, and the duplicate check
+      sees through them.
+    - Four kinds of dash are read as a hyphen.
+    - Three trailing-separator mixes are stripped, and semicolon-separated
+      values are still flagged.
+  - README: I removed the "sample data" status line, the src/sample/ row, the
+    "Connect the parser" steps, and the ?sample=long / ?sample=wrong mention. I
+    added rows for src/parser.ts and src/parser.test.ts.
+
+  Full-width characters and dot or slash separators are still reported as
+  unrecognised, as you asked.
+
+> npm test
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm test passes: all 69 tests in the one test file, src/parser.test.ts, in
+  under a second.
+
+> npm run contrast
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm run contrast passes: all 15 colour pairs meet WCAG AA.
+
+  The two with the least headroom:
+  - muted on surface-soft: 4.88:1, against a minimum of 4.5.
+  - line-strong on surface: 3.24:1, against a minimum of 3.
+
+  Your palette doesn't use FileSure's own purple (#A860B9), which is good: with
+  white text it reaches only 4.17:1 and would fail.
+
+> npm run build
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm run build succeeded: the type-check found no errors, and Vite built the
+  app into dist/.
+
+  The JavaScript bundle is 237 KB, or about 75 KB compressed. The CSS is 12 KB,
+  and the rest is font files.
+
+> Do not edit src/contract.ts or src/check.ts. Check whether any visible UI
+  component renders showReadAs when cleaned looks identical to raw after
+  zero-width removal, and tell me if I should keep showReadAs: true as-is or
+  add a small note/test. Also give me a 3-bullet checklist for my final Vercel
+  deploy and smoke test.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Yes, one component does. ResultRow.tsx:98-104
+  (cin-checker/src/components/ResultRow.tsx#L98-L104) shows a "Read as" line
+  whenever showReadAs is true:
+
+  ▎ Read as L17110MH1973PLC019786. You pasted L17110MH1973PLC019786
+
+  When the only change was removing a zero-width character, the two values look
+  identical, because the pasted one has an invisible character. Nothing else in
+  src/components/ compares raw with cleaned. NumberDisplay shows cleaned, or
+  raw.trim() only for unknown lines, which aren't affected.
+
+  Keep showReadAs: true, but change the wording
+
+  Keep the parser as it is. The flag is honest: the pasted text really contained
+  a hidden character, and that's worth telling the user. It explains why the
+  line is a duplicate of a clean copy, and why a lookup elsewhere might fail on
+  the original. Setting it to false would hide a real difference.
+
+  Change the message in ResultRow instead. If raw.trim() with zero-width
+  characters removed equals cleaned (ignoring case), show something like:
+
+  ▎ Removed a hidden character (zero-width space) from what you pasted.
+
+  This touches only ResultRow.tsx, not contract.ts or check.ts.
+
+  Tests: the parser side is already covered. The "audit regressions" tests check
+  showReadAs: true and cleaned for three kinds of zero-width character. The
+  repo has no component tests (no jsdom or Testing Library), so for the wording
+  change I'd check it by hand rather than add a test setup just for this.
+
+  A smaller version of the same issue: en dash versus hyphen (AAA–1234 vs
+  AAA-1234) is visible in the monospace font but easy to miss. The same branch
+  could say "Replaced a dash with a hyphen".
+
+  Should I make that ResultRow change?
+
+  Vercel deploy and smoke test
+
+  - Project settings: use the Vite preset with build command npm run build,
+    output directory dist, and Node 22 (Vite 8 needs Node 20.19 or later). No
+    vercel.json is needed, because the app has no client-side routes. Before you
+    push, run npm test and npm run build locally one last time.
+  - Example list: on the deployed URL, click "Try an example". Check that the
+    "Sample data" banner is gone and the results match what you pasted. Line 6
+    of the example is blank, so the results should skip from 5 to 7. Also check
+    that CG shows "Chhattisgarh is normally CT", that the FLC row shows its
+    caveat, and that L17110MH1973PLC019786, AAA-1234 is reported as multiple
+    values.
+  - Edge cases: paste about 5,000 lines and check that results appear without
+    the page freezing. Paste a value copied from a web page or Word (zero-width
+    character or en dash) and check that it's read correctly. Check the browser
+    console for errors and the layout on a phone-width screen. Then try "Edit
+    list" and "Start again".
+
+> npm test
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm test passes: all 69 tests, in about a second. Nothing has changed since
+  the last run.
+
+> npm run contrast
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm run contrast passes: all 15 colour pairs meet WCAG AA, with the same
+  results as last time. The closest is "muted on surface-soft" at 4.88:1,
+  against a minimum of 4.5.
+
+> npm run build
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● npm run build succeeded: the type-check found no errors, and the app was built
+  into dist/. The JavaScript bundle is 237 KB, or about 75 KB compressed. The
+  bundle's filename hash is the same as last time, so the code hasn't changed.
+
+> git status
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The repository is the inner cin-checker/ folder, on main, up to date with
+  origin/main. The outer Downloads/cin-checker folder isn't a git repo, which is
+  why it looked like there wasn't one earlier. Nothing is staged yet.
+
+  Changed, not staged:
+  - README.md: removed the sample-data text and added rows for the parser files.
+  - package.json: removed --passWithNoTests from test.
+  - src/check.ts: now exports the real parser.
+  - src/sample/sampleResults.ts: deleted.
+
+  New, not yet tracked:
+  - src/parser.ts
+  - src/parser.test.ts
+
+  src/contract.ts isn't listed, so it matches the last commit; my earlier
+  comment edits must already be in it. dist/ isn't listed either, so it's
+  presumably ignored.
+
+  Want me to commit these on a new branch and push it, or commit straight to
+  main?
+
+> git add .
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All six changes are staged:
+
+  - Modified: README.md, package.json, src/check.ts
+  - Added: src/parser.ts, src/parser.test.ts
+  - Deleted: src/sample/sampleResults.ts
+
+  Git warned that these files use Unix-style line endings and will be converted
+  to Windows-style the next time Git touches them. That's because Git on this
+  machine is set to convert line endings automatically. It's harmless and
+  doesn't affect the tests or the build.
+
+  Nothing has been committed yet. Should I commit on a new branch or straight to
+  main, and do you have a commit message in mind?
+
+> git commit -m "feat: implement CIN/LLPIN parser, audit fixes, and live
+  wiring"
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I committed the staged changes to main as ae45b34, "feat: implement CIN/LLPIN
+  parser, audit fixes, and live wiring". I added the standard Claude co-author
+  line at the end of the message.
+
+  The commit is only local for now: main is 1 commit ahead of origin/main and
+  nothing has been pushed. If your Vercel project deploys from main, pushing
+  will start a deploy.
+
+  Should I push main to origin?
+
+> git remote set-url origin https://github.com/praveen8978-ux/CIN-CHECKER.git
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I ran the command, but it changed nothing: origin was already
+  https://github.com/praveen8978-ux/CIN-CHECKER.git, and fetch and push both use
+  it.
+
+  Your commit ae45b34 is still only on your machine, 1 ahead of origin/main.
+  Should I push main to origin?
+
+> git push -u origin main
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The push hit an SSL certificate error, likely because Git on Windows doesn't
+  trust a certificate the network uses. I'm retrying once with the Windows
+  certificate store for this command only, leaving your Git settings alone.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● main is pushed to origin: GitHub's main moved from 4fbead3 to your commit
+  ae45b34, and your local branch is in sync. If your Vercel project deploys from
+  main, this push will have started a deploy.
+
+  The first attempt failed with an SSL certificate error. The retry worked
+  because it told Git to use the Windows certificate store for that one command.
+  I didn't change your Git settings, so a plain git push will hit the same
+  error next time.
+
+  To fix it permanently, run this yourself:
+
+  git config --global http.sslBackend schannel
+
+  Don't set http.sslVerify false instead: that turns off certificate checking
+  entirely.
+
+> The code is pushed to origin/main (commit ae45b34) and all checks pass (69/69
+  tests, 15/15 contrast pairs, clean build). Let's move to deployment.
+
+  Do not edit any source files unless a deployment blocker turns up. Help me
+  get this live on Vercel:
+  1. Check if there is anything in the repo (vite.config.ts, package.json,
+  index.html) that could cause a Vercel build or runtime issue.
+  2. Give me the exact Vercel dashboard settings (Framework preset, Root
+  Directory, Build Command, Output Directory, Node version) for this Vite 8
+  app.
+  3. Once I share the live Vercel URL, give me a concise smoke-test checklist I
+  can run in a private window (including keyboard navigation, mobile width,
+  the example list, and edge cases like zero-width spaces and en-dash LLPINs).
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I found no deployment blockers, so I didn't edit anything.
+
+  1. Repo check
+
+  ┌─────────────────┬───────────────────────────────────────────────────────┐
+  │ What I checked  │                        Result                         │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │                 │ Just the React plugin, with no custom base or output  │
+  │ vite.config.ts  │ directory, so the build goes to dist/ at the site     │
+  │                 │ root. Fine                                            │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │ index.html      │ /favicon.svg exists in public/, and the script points │
+  │                 │  at /src/main.tsx. Fine                               │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │ Routing         │ The app is a single page with no client-side routes,  │
+  │                 │ so you don't need a vercel.json or rewrites           │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │ Environment     │ None used                                             │
+  │ variables       │                                                       │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │                 │ package-lock.json is committed and includes the Linux │
+  │ Lockfile        │  builds of the native tools (rolldown, the TypeScript │
+  │                 │  7 compiler, lightningcss), even though you installed │
+  │                 │  on Windows. npm install on Vercel will work          │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │                 │ Vite 8 needs Node ^20.19.0 or >=22.12.0. package.json │
+  │ Node version    │  has no engines field, so Vercel will use whatever    │
+  │                 │ its default is. Set the version in the dashboard, as  │
+  │                 │ in section 2                                          │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │ Repo layout     │ package.json is at the root of the GitHub repo, so no │
+  │                 │  subfolder is needed                                  │
+  ├─────────────────┼───────────────────────────────────────────────────────┤
+  │ .gitignore      │ Ignores dist, node_modules and .vercel. Fine          │
+  └─────────────────┴───────────────────────────────────────────────────────┘
+
+  2. Vercel settings
+
+  ┌──────────────────────┬──────────────────────────────────────────────────┐
+  │       Setting        │                      Value                       │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Framework Preset     │ Vite                                             │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Root Directory       │ ./ (leave blank)                                 │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Build Command        │ npm run build                                    │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Output Directory     │ dist                                             │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Install Command      │ Default (npm install)                            │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Node.js Version      │ 22.x, under Project → Settings → Build and       │
+  │                      │ Deployment                                       │
+  ├──────────────────────┼──────────────────────────────────────────────────┤
+  │ Environment          │ None                                             │
+  │ Variables            │                                                  │
+  └──────────────────────┴──────────────────────────────────────────────────┘
+
+  Import praveen8978-ux/CIN-CHECKER from GitHub and deploy main. The build runs
+  the TypeScript check first, so any type error would stop the deploy.
+
+  3. Smoke test (private window, once it's live)
+
+  Load
+  - [ ] The page loads with no errors in the browser console, the favicon shows,
+    and the fonts are Geist rather than a fallback font.
+  - [ ] There is no "Sample data" banner anywhere.
+
+  Example list: click "Try an example".
+  - [ ] 19 rows appear. Example line 6 is blank, so the line numbers jump from 5
+    to 7.
+  - [ ] L17110MH1973PLC019786 is valid with all six parts decoded, and AAA-1234
+    is a valid LLPIN.
+  - [ ] L17110 MH 1973 PLC 019786 shows "Read as…" and "Same as line 1".
+  - [ ] AAB5678 is read as AAB-5678.
+  - [ ] L1711OMH1973PLC019786 is marked at character 6 with "Did you mean the
+    digit 0?"
+  - [ ] L17110MH1973PTC019786 is valid but "Worth checking" (listed and
+    private).
+  - [ ] The FLC row shows its caveat but is not marked "Worth checking".
+  - [ ] CG shows "Chhattisgarh is normally CT", and the year 2091 is rejected as
+    in the future.
+  - [ ] L17110MH1973PLC01978 shows a length error ("20 characters… 1 is
+    missing").
+  - [ ] F02441 is flagged as foreign, the line with two values as multiple
+    values, and Reliance Industries as unrecognised.
+
+  Edge cases: paste these yourself.
+  - [ ] To get a zero-width space, run copy('L17110MH1973PLC\u200B019786') in
+    the browser console, then paste. It should be valid. The "Read as" line will
+    look identical to what you pasted (the known wording issue in ResultRow).
+  - [ ] AAA–1234 with an en dash should be a valid LLPIN, read as AAA-1234.
+  - [ ] "L17110MH1973PLC019786"; should be valid with "Read as".
+  - [ ] 5,000 lines should give results in about a second, without the page
+    freezing.
+
+  Keyboard
+  - [ ] Using only Tab, Shift+Tab, Enter and Space, you can reach the text box,
+    then Check and "Try an example". After a check, you can reach "Edit list"
+    and "Start again".
+  - [ ] Focus is always visible.
+  - [ ] "Start again" returns to an empty text box, and editing the list after a
+    check shows the "You've changed the list" notice.
+
+  Mobile width: use your browser's device mode at 375 px, or a real phone.
+  - [ ] There is no sideways scrolling, and long CINs wrap or shorten instead of
+    overflowing.
+  - [ ] Buttons are easy to tap, and the result rows and messages are readable.
+
+  Send me the live URL when it's up. If anything fails, tell me which item, and
+  I'll track down the cause before changing any code.
+
+> https://cin-checker-xi.vercel.app/
+
+● I'll check the deployment from here: that the page and its assets load, and
+  that the bundle is the new build with the parser and without the sample data.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The site is live and serving exactly the build you pushed. The live JavaScript
+  file is index-PBV83FdA.js, the same name and size (237,024 bytes) as your
+  local build of commit ae45b34.
+
+  What I checked from here:
+
+  ┌──────────────────────────┬──────────────────────────────────────────────┐
+  │          Check           │                    Result                    │
+  ├──────────────────────────┼──────────────────────────────────────────────┤
+  │ Page (/)                 │ 200, and the HTML matches the build          │
+  ├──────────────────────────┼──────────────────────────────────────────────┤
+  │ JavaScript, CSS and      │ All 200                                      │
+  │ favicon                  │                                              │
+  ├──────────────────────────┼──────────────────────────────────────────────┤
+  │ Parser in the live       │ Yes: "Mumbai-II", "Chhattisgarh is normally  │
+  │ bundle                   │ CT" and "not counting the hyphen" are all    │
+  │                          │ present                                      │
+  ├──────────────────────────┼──────────────────────────────────────────────┤
+  │ Sample data removed      │ Yes: no "Sample data" banner text and no     │
+  │                          │ sampleCheckList                              │
+  ├──────────────────────────┼──────────────────────────────────────────────┤
+  │ An unknown path such as  │ 404. That's fine, because the app has no     │
+  │ /does-not-exist          │ routes of its own                            │
+  └──────────────────────────┴──────────────────────────────────────────────┘
+
+  I can only fetch files, not run the page in a browser, so I couldn't test
+  anything you'd click or see. Please run the smoke-test checklist from my
+  previous message at https://cin-checker-xi.vercel.app/ in a private window.
+  The things I couldn't check are:
+
+  - Example list: the 19 rows and the line numbers jumping from 5 to 7.
+  - Edge cases you paste: the zero-width space, AAA–1234 with an en dash, the
+    semicolon line, and 5,000 lines.
+  - Keyboard: reaching every control with Tab, Shift+Tab, Enter and Space, with
+    focus always visible.
+  - Mobile: 375 px width, with no sideways scrolling and no long numbers
+    overflowing.
+  - Console: no errors when the page loads.
+
+  If any item fails, tell me which one and what you saw, and I'll find the
+  cause.
+
+> We found a real-world gap on the live app: valid CINs using TS, PN, OD, UT,
+  and LA are being marked invalid because the parser's state/ROC table is
+  incomplete.
+
+  Do not edit src/contract.ts unless strictly required by the verdict type.
+  Please:
+  1. Audit the entire state/ROC code table in src/parser.ts (including legacy
+  vs newer/office codes like TG/TS, OR/OD, UR/UT, MH/PN/MR/ME, DL/DC, UP/UW,
+  WB/WR, TN/TZ, JK/LA) and check how src/components/ResultRow.tsx / verdicts
+  handle an unknown state code ("Not valid" vs a softer review/caution state).
+  2. Update the state table and verdict/copy behavior cleanly.
+  3. Add regression tests in src/parser.test.ts for U35202TS2023PTC174404,
+  U45209PN2010PTC136201, OD, UT, and LA.
+  4. Run npm test, npm run contrast, and npm run build, and give me the git
+  commit/push commands (using -c http.sslBackend=schannel if needed).
+
+● I'll start by reading the current state table, how the UI turns a result into
+  a verdict, and where the state error is rendered.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The UI decides "Not valid" only from verdict; nothing treats an unknown state
+  code specially. Before deciding on the verdict behaviour, I'll check the state
+  codes against public sources.
+
+● Web Search("CIN state code list ROC codes PN Pune TS Telangana OD UT LA Ladakh
+            DC ME WR LH")
+  ⎿  Did 1 search in 6s
+
+● Web Search("corporate identification number "PN" Pune "MR" Mumbai "TZ"
+            Coimbatore ROC code CIN digits 7-8")
+  ⎿  Did 1 search in 6s
+
+● The sources agree on most codes, but they conflict on Ladakh (LH versus LA)
+  and on the February 2026 ROC split, which only one source mentions. I'm
+  checking the page for other state codes, then the parser's current table.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've settled on adding a new note code, since the page's verdicts come only
+  from verdict and notes, so the verdict type stays as it is. That's the one
+  contract change needed. · summary
+
+  Read 2 files (ctrl+o to expand)
+
+● Contract change: one new note code, plus an accurate comment on what a null
+  state means.
+
+● Update(src\contract.ts)
+  ⎿  Added 1 line
+      37 
+      38  export type NoteCode =
+      39    | 'listed-private' // L with PTC, OPC, FTC, GAT or ULT
+      40 +  | 'unrecognised-state' // two letters, but not a state or ROC
+         + code in the list                                              
+      41    | 'zero-registration'; // registration number 000000
+      42 
+      43  export interface LineNote {
+
+● Update(src\contract.ts)
+  ⎿  Added 5 lines, removed 1 line
+      69    caveat: string | null;
+      70  }
+      71 
+      72 -/** A null field means that part has an error. The page shows "
+         -Unknown". */                                                   
+      72 +/**                                                            
+      73 + * A null field means that part has an error. The page shows "U
+         +nknown".                                                       
+      74 + * `state` is also null when its code is well-formed but not in
+         + the list:                                                     
+      75 + * that line gets an 'unrecognised-state' note instead of an er
+         +ror.                                                           
+      76 + */                                                            
+      77  export interface CompanyFields {
+      78    listing: 'listed' | 'unlisted' | null;
+      79    industryCode: string | null;
+
+● Update(src\parser.ts)
+  ⎿  Added 8 lines
+      22  // Reference data
+      23  // ------------------------------------------------------------
+          ---------------
+      24 
+      25 +/**                                                            
+      26 + * State and ROC codes (characters 7-8). MCA publishes no singl
+         +e table, so                                                    
+      27 + * each code not in the original state list carries its source:
+      28 + *   newer      replaced an older code for the same state (both
+         + stay valid)                                                   
+      29 + *   office     a second ROC office within one state           
+      30 + *   2026 split ROCs created from 16 Feb 2026; one secondary so
+         +urce only                                                      
+      31 + * A code missing here is not an error: it gets an 'unrecognise
+         +d-state' note.                                                 
+      32 + */                                                            
+      33  const STATES: Record<string, { name: string; office: string | n
+          ull }> = {
+      34    AN: { name: 'Andaman and Nicobar Islands', office: null },
+      35    AP: { name: 'Andhra Pradesh', office: null },
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the verdict change: an unknown state code becomes a note instead of an
+  error.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\parser.ts)
+  ⎿  Added 2 lines
+      255      type: null,
+      256      registrationNumber: null,
+      257    };
+      258 +  /** Two letters in the state slot that are not in STATES. */
+      259 +  let unrecognisedState: string | null = null;                
+      260 
+      261    for (const part of CIN_PARTS) {
+      262      const text = c.slice(part.start - 1, part.end);
+
+● Update(src\parser.ts)
+  ⎿  Added 3 lines, removed 4 lines
+      281          break;
+      282        case 'state': {
+      283          const state = STATES[text];
+      284 +        // ROC codes change (new offices, renamed states), so 
+          +an unlisted code is                                           
+      285 +        // worth checking rather than wrong. The field stays n
+          +ull: we can't name it.                                        
+      286          if (state) fields.state = { code: text, ...state } sat
+           isfies StateField;
+      285 -        else                                                  
+      286 -          errors.push(                                        
+      287 -            lineError('state', `${text} is not a state code we
+          - recognise in CINs.`, STATE_HINTS[text] ?? null, at),         
+      288 -          );                                                  
+      287 +        else unrecognisedState = text;                        
+      288          break;
+      289        }
+      290        case 'year': {
+
+● Update(src\parser.ts)
+  ⎿  Added 12 lines
+      311    const notes: LineNote[] = [];
+      312    if (errors.length === 0) {
+      313      const listingPart = CIN_PARTS[0];
+      314 +    const statePart = CIN_PARTS[2];                           
+      315      const typePart = CIN_PARTS[4];
+      316      const registrationPart = CIN_PARTS[5];
+      317 +    // Ordered left to right by first span: listing (1), state
+          + (7), registration (16).                                      
+      318      if (fields.listing === 'listed' && fields.type && PRIVATE_
+           TYPES.has(fields.type.code)) {
+      319        notes.push({
+      320          code: 'listed-private',
+     ...
+      322          spans: [span(listingPart.start, listingPart.end), span
+           (typePart.start, typePart.end)],
+      323        });
+      324      }
+      325 +    if (unrecognisedState !== null) {                         
+      326 +      const hint = STATE_HINTS[unrecognisedState];            
+      327 +      notes.push({                                            
+      328 +        code: 'unrecognised-state',                           
+      329 +        message:                                              
+      330 +          `${unrecognisedState} is not a state or ROC code we 
+          +recognise. ` +                                                
+      331 +          (hint ?? 'New ROC codes are added from time to time,
+          + so check this CIN on the MCA website.'),                     
+      332 +        spans: [span(statePart.start, statePart.end)],        
+      333 +      });                                                     
+      334 +    }                                                         
+      335      if (fields.registrationNumber === '000000') {
+      336        notes.push({
+      337          code: 'zero-registration',
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The only failing test is the one that expected ZZ to be an error, which is the
+  behaviour I deliberately changed. I'll move that case into the new tests with
+  its new expectation.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● The test's regular expressions were written to the file with literal backspace
+  characters instead of \b; the parser is fine. Fixing the test file:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The shell swallowed the backslash too. I'll fix those three lines with a
+  direct edit instead.
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\parser.test.ts)
+  ⎿  Added 3 lines, removed 3 lines
+      361 
+      362    // An unlisted code is "valid, worth checking", not "not val
+           id".
+      363    it.each([
+      364 -    ['LA', /bLHb/],                     // Ladakh: sources giv
+          -e LH, not LA                                                  
+      365 -    ['CG', /bCTb/],                                           
+      366 -    ['UK', /bUTb/],                                           
+      364 +    ['LA', /\bLH\b/],                     // Ladakh: sources g
+          +ive LH, not LA                                                
+      365 +    ['CG', /\bCT\b/],                                         
+      366 +    ['UK', /\bUT\b/],                                         
+      367      ['ZZ', /MCA/],                          // no hint: generi
+           c advice
+      368    ] as const)('%s gives an unrecognised-state note', (code, hi
+           nt) => {
+      369      const r = one(`U72200${code}2021PTC001234`);
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● All the word-boundary patterns are intact now, including the earlier length
+  tests. Running all three checks:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All five reported codes now work, all three checks pass (94/94 tests, 15/15
+  contrast pairs, clean build), and nothing is committed yet. A code that still
+  isn't in the table now shows as "Valid, worth checking" instead of "Not
+  valid". LA is one of those, because sources say Ladakh's code is LH.
+
+  I had to edit src/contract.ts for the softer status: I added one note code,
+  'unrecognised-state', and the verdict type is unchanged. The page only knows
+  three statuses: not valid when verdict is invalid, otherwise "Valid, worth
+  checking" if there's a note and "Valid" if not. A new note code is the only
+  way to get the middle one, so no UI change was needed.
+
+  The state table
+
+  Two different things turned out to be wrong:
+
+  - Missing codes. A state's newer code and older code are both valid, and some
+    states have more than one Registrar office.
+  - The "Not valid" verdict was wrong in principle. New Registrar codes keep
+    appearing (one source reports a split on 16 February 2026), so a two-letter
+    code the table doesn't know isn't proof the CIN is wrong.
+
+  Code: TS (Telangana, newer; TG older)
+  Now: Valid
+  How sure: Several secondary sources, plus your real-world CIN
+  ────────────────────────────────────────
+  Code: OD (Odisha, newer; OR older)
+  Now: Valid
+  How sure: Secondary sources
+  ────────────────────────────────────────
+  Code: UT (Uttarakhand, newer; UR older)
+  Now: Valid
+  How sure: Secondary sources
+  ────────────────────────────────────────
+  Code: PN (Maharashtra, Pune office)
+  Now: Valid
+  How sure: Several sources, plus your real-world CIN
+  ────────────────────────────────────────
+  Code: TZ (Tamil Nadu, Coimbatore office)
+  Now: Valid (already)
+  How sure: Several sources
+  ────────────────────────────────────────
+  Code: LH (Ladakh; older CINs use JK)
+  Now: Valid
+  How sure: One source
+  ────────────────────────────────────────
+  Code: MR Mumbai-II, ME Nagpur, DC Delhi-II, WR Kolkata-II, UW Uttar
+    Pradesh-II
+  Now: Valid
+  How sure: Only one secondary source, for the February 2026 split. MR also
+    matches contract.ts
+  ────────────────────────────────────────
+  Code: LA
+  Now: Valid, worth checking
+  How sure: One source says Ladakh is LH, not LA. The note says "Ladakh is
+    normally LH, or JK on older CINs." If you have an actual LA CIN from MCA,
+    I'll add it to the table
+  ────────────────────────────────────────
+  Code: CG, UK, or any other unlisted code
+  Now: Valid, worth checking
+  How sure: The note gives the usual code (CT, or UT/UR) where one is known.
+    Otherwise it suggests checking the CIN on the MCA website
+
+  I couldn't find an official MCA table. Each code added in this change has a
+  comment in parser.ts saying where it comes from.
+
+  What changed in behaviour
+
+  - The state field. For an unlisted code, the State column still shows
+    "Unknown", the two letters are highlighted as worth checking, and the rest
+    of the number still decodes.
+  - The state error code is no longer produced. I left it in contract.ts so
+    nothing breaks.
+  - Unlisted code plus another error. The note is dropped, because the contract
+    only allows notes on valid lines, so the State column just shows "Unknown".
+    A test pins this.
+  - One old test changed. It expected ZZ to be "Not valid"; it now expects
+    "Valid, worth checking".
+
+  New tests (25)
+
+  - Your reported CINs: U35202TS2023PTC174404 and U45209PN2010PTC136201, plus OD
+    and UT CINs, are each valid with the right state.
+  - Code pairs: 16 codes, each paired with its older code or its second office,
+    decode to the right state and office.
+  - Unlisted codes: LA, CG, UK and ZZ each give exactly one note, covering
+    characters 7–8, with the right hint.
+  - Order and dropping: several notes are ordered left to right, and the note is
+    dropped when the line also has an error.
+
+  Commit and push
+
+  git add src/contract.ts src/parser.ts src/parser.test.ts
+  git commit -m "fix: complete state/ROC table and treat unlisted codes as worth
+  checking"
+  git -c http.sslBackend=schannel push origin main
+
+  If your Vercel project deploys from main, the push will start a deploy. After
+  it's live, paste U35202TS2023PTC174404, which should be "Valid", and a CIN
+  with LA in characters 7–8, which should be "Valid, worth checking".
+
+  Sources:
+  - CIN Number: Meaning, Format and State Codes Explained (FalconEbiz)
+    (https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-
+    explained.html)
+  - State Codes and CIN Format Guide (CS Pratik)
+    (https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/)
+  - CIN Number Meaning and Structure (Tradeviser)
+    (https://tradeviser.in/2026/09/26/cin-number-meaning-structure/)
+  - CIN Number Search & Decoder (Eazyreach)
+    (https://eazyreach.app/cin-number-search)
+  - Corporate Identification Number (Wikipedia)
+    (https://en.wikipedia.org/wiki/Corporate_Identification_Number)
+  - CIN Number: Meaning, Full Form & Format (Vakilsearch)
+    (https://vakilsearch.com/article/cin-number/)
+  - Corporate Identity Number (CA Club India) (https://www.caclubindia.com/artic
+    les/corporate-identity-number-cin--25559.asp)
+  - CIN – Corporate Identification Number (ClearTax)
+    (https://cleartax.in/s/cin-corporate-identification-number)
+
+> I reviewed your state code fix. Don't commit yet. Four things to change:
+
+  1. L17110ZZ1973PLC019786 now shows "Valid, worth checking".
+     For a state code that isn't in our table, I want it to show ____
+     because ____. Keep the message helpful and suggest checking MCA.
+  2. The Ladakh hint is wrong. It says "LH, or JK on older CINs", but
+     real Leh companies from 2020-2022 use LH and ones from 2023-2026
+     use JK. Check this yourself, then fix the hint and code comments.
+  3. Add these real CINs as tests, with the right state for each:
+     U62013OD2023PTC043881
+     U31009UT2023PTC015359
+     U41000TS2024PTC190618
+  4. You said each new code has a comment saying where it came from, but
+     the comments only say "newer" or "2026 split". Add the real source
+     for each. If a code has only one source, say so. Look for a real CIN
+     using DC, ME, MR, WR and UW, and tell me which you can't confirm.
+
+  Don't open or copy any other CIN checker repo.
+
+  Show me your plan first. After I approve it, make the changes, run the
+  tests and build, and explain in simple words what changed and why.
+
+● Before writing the plan I'll do the read-only research behind items 2 and 4:
+  real Ladakh CINs, and real CINs for the five codes from the reported 2026
+  split. I won't change any files and won't open any other CIN checker repo.
+
+● Web Search("company CIN "LH2021PTC" OR "LH2022PTC" Leh Ladakh private
+            limited")
+  ⎿  Did 1 search in 4s
+
+● Web Search("Leh Ladakh private limited company incorporated 2024 CIN
+            "JK2024PTC" OR "LH2024PTC" OR "JK2023PTC" Leh")
+  ⎿  Did 1 search in 6s
+
+● Web Search("MCA new ROC February 2026 Delhi-II Mumbai-II Nagpur Kolkata-II
+            Uttar Pradesh-II ROC code CIN")
+  ⎿  Did 1 search in 6s
+
+● The Ladakh results support your point: LH appears on CINs up to 2022, and Leh
+  companies from 2024 and 2025 have JK. Now I'll look for real CINs using the
+  five newer codes.
+
+● Web Search(""DC2026PTC" OR "MR2026PTC" OR "ME2026PTC" OR "WR2026PTC" OR
+            "UW2026PTC" private limited company CIN")
+  ⎿  Did 1 search in 7s
+
+● Web Search("new company incorporated 2026 Noida OR Navi Mumbai OR Nagpur OR
+            Kolkata OR Delhi CIN U 2026 PTC zaubacorp falconebiz "2026PTC"")
+  ⎿  Did 1 search in 8s
+
+● I found real CINs for DC, WR and UW, but none yet for ME or MR. One more
+  targeted search for those two:
+
+● Web Search("Nagpur private limited company 2026 CIN "ME2026PTC" OR Navi Mumbai
+            Thane company 2026 CIN "MR2026PTC"")
+  ⎿  Did 1 search in 6s
+
+● I found real CINs for ME too. One last search, just for MR:
+
+● Web Search(""MR2026PTC" company CIN Thane OR "Navi Mumbai" OR Nashik OR Raigad
+            private limited")
+  ⎿  Did 1 search in 6s
+
+● Here's the plan. Nothing has been changed yet. The research is done, so the
+  plan uses real findings.
+
+  What I found
+
+  Ladakh (item 2): you're right, and my hint was backwards. Real Leh companies
+  on public company-listing sites:
+
+  ┌─────────────────────────────────────────┬──────┬──────┐
+  │                   CIN                   │ Year │ Code │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U74999LH2017PTC009832                   │ 2017 │ LH   │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U52100LH2020PTC011254                   │ 2020 │ LH   │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U40106LH2021PTC011283                   │ 2021 │ LH   │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U15490LH2022PTC011306                   │ 2022 │ LH   │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U79120JK2024PTC016804 (Leh address)     │ 2024 │ JK   │
+  ├─────────────────────────────────────────┼──────┼──────┤
+  │ U01252JK2025PTC017120 (Ladakh Orchards) │ 2025 │ JK   │
+  └─────────────────────────────────────────┴──────┴──────┘
+
+  I found no 2023 Ladakh CIN, so the change from LH to JK happened sometime
+  between 2022 and 2024. I can't pin it to 2023 exactly.
+
+  Real CINs for the newer codes (item 4):
+
+  Code: DC
+  Real CIN found: U46909DC2026PTC477424, U27320DC2026PTC469726
+  Where: FalconEbiz, Tracxn
+  Confirmed?: Yes, 2 CINs
+  ────────────────────────────────────────
+  Code: ME
+  Real CIN found: U47721ME2026PTC473680, U62011ME2026PTC475563 (+7 more)
+  Where: Planetexim, FalconEbiz, Tracxn
+  Confirmed?: Yes, many
+  ────────────────────────────────────────
+  Code: MR
+  Real CIN found: U25920MR2026PTC477194, U22201MR2026PTC475014
+  Where: Zauba Corp
+  Confirmed?: Yes, 2 CINs. One more MR CIN appeared against two different
+    addresses, so I'll leave that one out
+  ────────────────────────────────────────
+  Code: WR
+  Real CIN found: U63999WR2026PTC296876
+  Where: Tracxn
+  Confirmed?: Yes, but only 1 CIN, from 1 site
+  ────────────────────────────────────────
+  Code: UW
+  Real CIN found: U62020UW2026PTC256589
+  Where: Tracxn
+  Confirmed?: Yes, but only 1 CIN, from 1 site
+
+  The ROC split itself: FalconEbiz and Legaljini both list all five codes.
+  Protax disagrees: it says Delhi stays DL and Nagpur stays MH. The real CINs
+  above contradict Protax. All these sources are aggregator or guide sites; none
+  is MCA. The MCA notification cited is S.O. 4850(E), 23 Oct 2025, but I
+  haven't read it.
+
+  Plan
+
+  1. Unlisted state codes. You left both blanks empty, so I need your decision;
+  it's the question at the end. My recommendation is "Not valid":
+  - With the real 2026 codes added, the table covers every code I can find in
+    use. An unlisted code is far more likely a typo (ZZ, or MG for MH) than a
+    brand-new ROC.
+  - "Worth checking" shows a typo as valid, and people skim the status.
+  - The error message would still be helpful: "ZZ is not a state or ROC code we
+    know. If this CIN is new, check it on the MCA website." Where there's a
+    usual code, it adds that too, for example "Chhattisgarh is CT."
+  - Side benefit: I'd remove the 'unrecognised-state' note code I added, so
+    src/contract.ts goes back to exactly what's committed.
+
+  2. Ladakh.
+  - The hint for LA: "Ladakh companies use LH (registered up to 2022) or JK
+    (2024 onwards, through ROC Jammu)."
+  - The comments on the LH and JK rows: they'll say the same and name the
+    example CINs.
+  - What a JK CIN shows: I'd keep the name "Jammu and Kashmir" and set the
+    office to "Jammu, also covers Ladakh". That way a 2024 Leh company doesn't
+    look wrong. Tell me if you'd rather leave JK as it is.
+
+  3. Tests for your three CINs. Each will be valid with no notes:
+  - U62013OD2023PTC043881 → Odisha
+  - U31009UT2023PTC015359 → Uttarakhand
+  - U41000TS2024PTC190618 → Telangana
+
+  I'll also add one real CIN per newer code from the table above, plus the 2022
+  LH and 2024 JK Leh CINs. I'll change the existing unlisted-code tests to match
+  the decision in item 1.
+
+  4. Source comments. Each added code gets a comment with the example CIN and
+  the site it came from, using the exact wording "one source only" where that's
+  true (WR, UW). I won't open or copy any other CIN checker repo; one appeared
+  in a search result and I skipped it.
+
+  5. Checks and explanation. I'll run npm test, npm run contrast and npm run
+  build, explain the changes in plain words, and give you the commit commands
+  without running them.
+
+  Decisions I need from you
+
+  1. Should an unlisted state code show "Not valid" (recommended, for the
+     reasons in item 1) or "Valid, worth checking"?
+  2. Should JK show "Jammu and Kashmir" with office "Jammu, also covers Ladakh",
+     or stay as it is?
+
+  Reply with your answers, or just "approved" to go with both recommendations.
+
+  Sources:
+  - Lamsal Private Limited (Zauba Corp)
+    (https://zaubacorp.com/company/LAMSAL-PRIVATE-LIMITED/U52399LH2022PTC011300)
+  - Ladakh Bites Private Limited (Zauba Corp) (https://www.zaubacorp.com/company
+    /LADAKH-BITES-PRIVATE-LIMITED/U15490LH2022PTC011306)
+  - Ladakh Bites Private Limited (FalconEbiz) (https://www.falconebiz.com/compan
+    y/LADAKH-BITES-PRIVATE-LIMITED-U15490LH2022PTC011306)
+  - Companies in pincode 194106, Leh (FalconEbiz)
+    (https://www.falconebiz.com/company/194106.html)
+  - Ladakh Basket Private Limited (TheCompanyCheck) (https://www.thecompanycheck
+    .com/company/ladakh-basket-private-limited/U52100LH2020PTC011254)
+  - Sheshyon Innovations Private Limited (Zauba Corp) (https://www.zaubacorp.com
+    /SHESHYON-INNOVATIONS-PRIVATE-LIMITED-U74999LH2017PTC009832)
+  - Ladakh Orchards Private Limited (FalconEbiz) (https://www.falconebiz.com/com
+    pany/LADAKH-ORCHARDS-PRIVATE-LIMITED-U01252JK2025PTC017120)
+  - CIN Number: Meaning, Format and State Codes Explained (FalconEbiz)
+    (https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-
+    explained.html)
+  - CIN Number Search and Check (Legaljini)
+    (https://legaljini.com/tools/cin-search/)
+  - New ROC Jurisdictions 2026 (Protax)
+    (https://protax.co.in/guide/new-roc-jurisdictions-2026-company-llp-mapping)
+  - List of Registrar of Companies in India (CS Pratik)
+    (https://learn.cspratik.com/docs/other-resources/registrar-of-companies-roc-
+    jurisdiction-list-india/)
+  - MCA Establishes New ROCs (TaxGuru) (https://taxguru.in/company-law/mca-estab
+    lishes-rocs-companies-act-2013.html)
+  - Proquantic Private Limited (Tracxn) (https://tracxn.com/d/legal-entities/ind
+    ia/proquantic-private-limited/__xwIcDxdD3i185Y8BS8MqUtDLuMcm5MOl17TrnK8Aon8)
+  - Premium Technology India Private Limited (Tracxn)
+    (https://tracxn.com/d/legal-entities/india/premium-technology-india-private-
+    limited/__Y1GnigRTMek3O6dZWF0K1IUTaMHa9VhI1qc5Yh0Pwcs)
+  - Xcentic Technologies Private Limited (Tracxn)
+    (https://tracxn.com/d/legal-entities/india/xcentic-technologies-private-limi
+    ted/__cdBr0ordeuaYvnIB6MbrDqizEqtzXq4zqO-W7eRMy8c)
+  - Newly registered companies (FalconEbiz)
+    (https://www.falconebiz.com/company/companies_registered_30_days.html)
+  - Precious Care Private Limited (Planetexim) (https://www.planetexim.net/india
+    n-company/precious-care-private-limited/cin/U47721ME2026PTC473680.html)
+  - Kanrivo Spaces Private Limited (FalconEbiz) (https://www.falconebiz.com/comp
+    any/KANRIVO-SPACES-PRIVATE-LIMITED-U62011ME2026PTC475563)
+  - Thane private limited companies under 1 year old (Zauba Corp)
+    (https://www.zaubacorp.com/companies-list/nic-25/city-THANE/companytype-PTC/
+    status-Active/age-A-company.html)
+
+> Approved, with these answers and changes:
+
+  1. Unlisted state codes should show "Not valid", because our table now
+     covers every state/ROC code we could find in use, so an unknown code is
+     much more likely a typo (like ZZ, or MG for MH) than a real new code.
+     Showing "Valid, worth checking" would make a typo look fine to someone
+     skimming the list. If MCA adds a new code later, the message tells the
+     user to check MCA, and we add the code to the table.
+     Use the helpful message you suggested.
+  2. For JK, don't use the office text. ResultRow adds the word "office"
+     after it, so it would read badly. Show the state as
+     "Jammu and Kashmir or Ladakh" instead.
+  3. U42101JK2023PTC014353 is a 2023 Leh company with a JK code. Check it,
+     then update the Ladakh hint and comments, and add it as a test.
+     If you can't confirm it, tell me before using it.
+
+  Go ahead with the rest of the plan. Show me the test and build results
+  and explain the changes simply. Don't commit.
+
+● First, the one thing you asked me to confirm before using it: the 2023 Leh
+  CIN.
+
+● Web Search(""U42101JK2023PTC014353"")
+  ⎿  Did 1 search in 5s
+
+● The CIN checks out on two sites, both listing Moon Land Infra Private Limited,
+  with Ladakh's code moving from LH to JK in 2023. Next I'll verify your three
+  test CINs and find real examples for PN and TZ. · summary
+
+● Web Search(""U62013OD2023PTC043881" OR "U31009UT2023PTC015359" OR
+            "U41000TS2024PTC190618"")
+  ⎿  Did 1 search in 6s
+
+● Web Search(""U45209PN2010PTC136201" OR Coimbatore private limited CIN "TZ"
+            zaubacorp "PTC" Coimbatore Tamil Nadu")
+  ⎿  Did 1 search in 5s
+
+● Two CINs check out: U41000TS2024PTC190618 is Bharathi Constructions and
+  Properties, and U45209PN2010PTC136201 is Samruddhi Cementation Company; the TZ
+  code matches a Coimbatore company. I can't verify the OD and UT ones, so I'm
+  now looking for real OD and UT CINs to cite instead. · summary
+
+● Web Search("Bhubaneswar private limited company CIN "OD2023PTC" OR "OD2024PTC"
+            zaubacorp OR falconebiz OR tracxn")
+  ⎿  Did 1 search in 6s
+
+● Web Search("Dehradun private limited company CIN "UT2023PTC" OR "UT2024PTC"
+            zaubacorp OR falconebiz OR tracxn")  ⎿  Did 1 search in 5s
+
+● I now have real sources for OD and UT, so they're covered either way. I'm
+  restoring src/contract.ts to its committed version next, since the note code
+  is no longer needed. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● src/contract.ts is back to the committed version. Now the parser: the state
+  table with sources, the hints, and the error.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Now I'll switch the unknown-code handling back to a "Not valid" error and
+  remove the note.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\parser.ts)
+  ⎿  Removed 2 lines
+      290      type: null,
+      291      registrationNumber: null,
+      292    };
+      293 -  /** Two letters in the state slot that are not in STATES. */
+      294 -  let unrecognisedState: string | null = null;                
+      293 
+      294    for (const part of CIN_PARTS) {
+      295      const text = c.slice(part.start - 1, part.end);
+
+● Update(src\parser.ts)
+  ⎿  Added 11 lines, removed 3 lines
+      314          break;
+      315        case 'state': {
+      316          const state = STATES[text];
+      317 -        // ROC codes change (new offices, renamed states), so 
+          -an unlisted code is                                           
+      318 -        // worth checking rather than wrong. The field stays n
+          -ull: we can't name it.                                        
+      317          if (state) fields.state = { code: text, ...state } sat
+           isfies StateField;
+      320 -        else unrecognisedState = text;                        
+      318 +        else {                                                
+      319 +          const usual = STATE_HINTS[text];                    
+      320 +          errors.push(                                        
+      321 +            lineError(                                        
+      322 +              'state',                                        
+      323 +              `${text} is not a state or ROC code we know.`,  
+      324 +              usual ? `${usual} ${CHECK_MCA}` : CHECK_MCA,    
+      325 +              at,                                             
+      326 +            ),                                                
+      327 +          );                                                  
+      328 +        }                                                     
+      329          break;
+      330        }
+      331        case 'year': {
+
+● Update(src\parser.ts)
+  ⎿  Removed 2 lines
+      352    const notes: LineNote[] = [];
+      353    if (errors.length === 0) {
+      354      const listingPart = CIN_PARTS[0];
+      355 -    const statePart = CIN_PARTS[2];                           
+      355      const typePart = CIN_PARTS[4];
+      356      const registrationPart = CIN_PARTS[5];
+      358 -    // Ordered left to right by first span: listing (1), state
+          - (7), registration (16).                                      
+      357      if (fields.listing === 'listed' && fields.type && PRIVATE_
+           TYPES.has(fields.type.code)) {
+      358        notes.push({
+      359          code: 'listed-private',
+
+● Update(src\parser.ts)
+  ⎿  Removed 10 lines
+      361          spans: [span(listingPart.start, listingPart.end), span
+           (typePart.start, typePart.end)],
+      362        });
+      363      }
+      364 -    if (unrecognisedState !== null) {                         
+      365 -      const hint = STATE_HINTS[unrecognisedState];            
+      366 -      notes.push({                                            
+      367 -        code: 'unrecognised-state',                           
+      368 -        message:                                              
+      369 -          `${unrecognisedState} is not a state or ROC code we 
+          -recognise. ` +                                                
+      370 -          (hint ?? 'New ROC codes are added from time to time,
+          - so check this CIN on the MCA website.'),                     
+      371 -        spans: [span(statePart.start, statePart.end)],        
+      372 -      });                                                     
+      373 -    }                                                         
+      364      if (fields.registrationNumber === '000000') {
+      365        notes.push({
+      366          code: 'zero-registration',
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The parser type-checks, and the only remaining 'unrecognised' is the unrelated
+  "not a CIN or LLPIN" error. Now I'll rewrite the state test block.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\parser.test.ts)
+  ⎿  Added 22 lines, removed 5 lines
+      322 
+      323  // ---------- State / ROC codes ----------
+      324  describe('state and ROC codes', () => {
+      325 -  // Real-world CINs reported as wrongly rejected on the live 
+          -app.                                                          
+      325 +  // Real CINs. The source comments on each code in parser.ts 
+          +say where each                                                
+      326 +  // was found. Those marked "not confirmed" came from the pro
+          +ject owner and                                                
+      327 +  // could not be found on any company-data site (Dec 2026).  
+      328    it.each([
+      327 -    ['U35202TS2023PTC174404', 'TS', 'Telangana', null],       
+      328 -    ['U45209PN2010PTC136201', 'PN', 'Maharashtra', 'Pune'],   
+      329 -    ['U72200OD2015PTC001234', 'OD', 'Odisha', null],          
+      330 -    ['U72200UT2015PTC001234', 'UT', 'Uttarakhand', null],     
+      329 +    // Reported as wrongly rejected on the live app           
+      330 +    ['U35202TS2023PTC174404', 'TS', 'Telangana', null],       
+          +          // not confirmed                                    
+      331 +    ['U45209PN2010PTC136201', 'PN', 'Maharashtra', 'Pune'],   
+          +          // Zauba Corp                                       
+      332 +    ['U62013OD2023PTC043881', 'OD', 'Odisha', null],          
+          +          // not confirmed                                    
+      333 +    ['U31009UT2023PTC015359', 'UT', 'Uttarakhand', null],     
+          +          // not confirmed                                    
+      334 +    ['U41000TS2024PTC190618', 'TS', 'Telangana', null],       
+          +          // Tracxn                                           
+      335 +    // Independent examples for the same codes                
+      336 +    ['U22209OD2023PTC042377', 'OD', 'Odisha', null],          
+          +          // Tofler                                           
+      337 +    ['U68100UT2023PTC015556', 'UT', 'Uttarakhand', null],     
+          +          // FalconEbiz                                       
+      338 +    ['U45209TZ2020PTC035115', 'TZ', 'Tamil Nadu', 'Coimbatore'
+          +],        // Zauba Corp                                       
+      339 +    // ROCs opened 16 Feb 2026                                
+      340 +    ['U46909DC2026PTC477424', 'DC', 'Delhi', 'Delhi-II'],     
+          +          // FalconEbiz                                       
+      341 +    ['U47721ME2026PTC473680', 'ME', 'Maharashtra', 'Nagpur'], 
+          +          // Planetexim                                       
+      342 +    ['U25920MR2026PTC477194', 'MR', 'Maharashtra', 'Mumbai-II'
+          +],        // Zauba Corp                                       
+      343 +    ['U62020UW2026PTC256589', 'UW', 'Uttar Pradesh', 'Uttar Pr
+          +adesh-II'], // Tracxn                                         
+      344 +    ['U63999WR2026PTC296876', 'WR', 'West Bengal', 'Kolkata-II
+          +'],       // Tracxn                                           
+      345 +    // Ladakh: LH up to 2022, then JK through ROC Jammu       
+      346 +    ['U15490LH2022PTC011306', 'LH', 'Ladakh', null],          
+          +          // Zauba Corp, FalconEbiz                           
+      347 +    ['U42101JK2023PTC014353', 'JK', 'Jammu and Kashmir or Lada
+          +kh', null], // Moon Land Infra, Leh: Zauba Corp, Kreditaid    
+      348    ] as const)('%s is valid (%s)', (input, code, name, office)
+           => {
+      349      expect(one(input)).toMatchObject({
+      350        kind: 'company', verdict: 'valid', errors: [], notes: []
+           ,
+
+● Update(src\parser.test.ts)
+  ⎿  Added 1 line, removed 1 line
+      357      ['TG', 'Telangana', null],
+      358      ['OR', 'Odisha', null],
+      359      ['UR', 'Uttarakhand', null],
+      360 -    ['JK', 'Jammu and Kashmir', null],                        
+      360 +    ['JK', 'Jammu and Kashmir or Ladakh', null],              
+      361      ['LH', 'Ladakh', null],
+      362      ['MH', 'Maharashtra', null],
+      363      ['MR', 'Maharashtra', 'Mumbai-II'],
+
+● Update(src\parser.test.ts)
+  ⎿  Added 21 lines, removed 27 lines
+      376      });
+      377    });
+      378 
+      379 -  // An unlisted code is "valid, worth checking", not "not val
+          -id".                                                          
+      379 +  // A code not in the table is "Not valid": far more likely a
+          + typo than a new ROC.                                         
+      380 +  // The hint gives the right code where there is one, and alw
+          +ays suggests MCA.                                             
+      381    it.each([
+      381 -    ['LA', /\bLH\b/],                     // Ladakh: sources g
+          -ive LH, not LA                                                
+      382 -    ['CG', /\bCT\b/],                                         
+      383 -    ['UK', /\bUT\b/],                                         
+      384 -    ['ZZ', /MCA/],                          // no hint: generi
+          -c advice                                                      
+      385 -  ] as const)('%s gives an unrecognised-state note', (code, hi
+          -nt) => {                                                      
+      386 -    const r = one(`U72200${code}2021PTC001234`);              
+      387 -    expect(r).toMatchObject({                                 
+      388 -      kind: 'company', verdict: 'valid', errors: [],          
+      389 -      notes: [{ code: 'unrecognised-state', spans: [{ start: 7
+          -, end: 8 }] }],                                               
+      382 +    ['ZZ', null],                                             
+      383 +    ['MG', null],                                            /
+          +/ typo for MH                                                 
+      384 +    ['LA', 'Ladakh is LH on CINs registered up to 2022, and JK
+          + from 2023.'],                                                
+      385 +    ['CG', 'Chhattisgarh is CT.'],                            
+      386 +    ['UK', 'Uttarakhand is UT, or UR on older CINs.'],        
+      387 +  ] as const)('%s is not valid', (code, usual) => {           
+      388 +    const r = one(`L17110${code}1973PLC019786`);              
+      389 +    expect(r).toMatchObject({ kind: 'company', verdict: 'inval
+          +id', notes: [] });                                            
+      390 +    expect(r.errors).toHaveLength(1);                         
+      391 +    const e = r.errors[0]!;                                   
+      392 +    expect(e).toMatchObject({                                 
+      393 +      code: 'state',                                          
+      394 +      message: `${code} is not a state or ROC code we know.`, 
+      395 +      span: { start: 7, end: 8 },                             
+      396      });
+      391 -    expect(r.notes).toHaveLength(1);                          
+      392 -    expect(r.notes[0]!.message).toContain(`${code} is not a st
+          -ate or ROC code`);                                            
+      393 -    expect(r.notes[0]!.message).toMatch(hint);                
+      394 -    expect(at(r, r.notes[0]!.spans[0]!)).toBe(code);          
+      395 -    // The state can't be named, but every other part still de
+          -codes.                                                        
+      397 +    expect(e.hint).toBe(                                      
+      398 +      usual ? `${usual} If this CIN is new, check it on the MC
+          +A website.` : 'If this CIN is new, check it on the MCA website
+          +.',                                                           
+      399 +    );                                                        
+      400 +    expect(at(r, e.span!)).toBe(code);                        
+      401 +    // Only the state is unknown: every other part still decod
+          +es.                                                           
+      402      const fields = r.fields as CompanyFields;
+      403      expect(fields.state).toBeNull();
+      404      for (const k of FIELD_KEYS) if (k !== 'state') expect(fiel
+           ds[k]).not.toBeNull();
+      405    });
+      400 -                                                              
+      401 -  it('orders notes left to right', () => {                    
+      402 -    const r = one('L72200ZZ2015PTC000000');                   
+      403 -    expect(r.notes.map((n) => n.code)).toEqual(['listed-privat
+          -e', 'unrecognised-state', 'zero-registration']);              
+      404 -  });                                                         
+      405 -                                                              
+      406 -  it('drops the note when the line has an error (notes are onl
+          -y on valid lines)', () => {                                   
+      407 -    const r = one('U7220OLA2021PTC001234');                   
+      408 -    expect(r.verdict).toBe('invalid');                        
+      409 -    expect(r.errors.map((e) => e.code)).toEqual(['character'])
+          -;                                                             
+      410 -    expect(r.notes).toEqual([]);                              
+      411 -  });                                                         
+      406  });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 104 tests pass. That includes your example, L17110ZZ1973PLC019786, which
+  is "Not valid" again. Now the other two checks:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four changes are made and all three checks pass: 104 of 104 tests, all 15
+  colour pairs, and a clean build. Only src/parser.ts and src/parser.test.ts
+  changed; nothing is committed.
+
+  What changed
+
+  1. Unknown state codes are "Not valid" again.
+  L17110ZZ1973PLC019786 now shows "Not valid", with this message:
+
+  ▎ ZZ is not a state or ROC code we know. If this CIN is new, check it on the
+  ▎ MCA website.
+
+  If there's a code people usually mean, the hint names it first, for example
+  "Chhattisgarh is CT."
+
+  To do this I removed the "worth checking" note code I'd added, so
+  src/contract.ts is exactly as it was in your last commit. The page doesn't
+  need any changes.
+
+  2. Ladakh is fixed.
+  - JK: now shows "Jammu and Kashmir or Ladakh", with no office text.
+  - The hint for LA: now reads "Ladakh is LH on CINs registered up to 2022, and
+    JK from 2023."
+  - U42101JK2023PTC014353: confirmed before I used it. Two sites list it as Moon
+    Land Infra Private Limited in Leh, incorporated 20 March 2023 under ROC
+    Jammu.
+
+  3. Your three CINs are tests. OD shows Odisha, UT Uttarakhand and TS
+  Telangana, and all three are valid. Only the TS one could be confirmed (see
+  the warning below), so I also added an independently found real CIN for each
+  of OD and UT.
+
+  4. Every added code names its evidence. Each code in parser.ts now has a
+  comment giving the real CIN and the site that lists it, for example
+  "U46909DC2026PTC477424 (FalconEbiz)". Where only one site had it, the comment
+  says "One source only".
+
+  Real CINs for the 2026 codes
+
+  ┌──────┬────────────────────┬─────────────────────────────────────────────┐
+  │ Code │     Confirmed?     │                  Evidence                   │
+  ├──────┼────────────────────┼─────────────────────────────────────────────┤
+  │ DC   │ Yes                │ 2 CINs, from FalconEbiz and Tracxn          │
+  ├──────┼────────────────────┼─────────────────────────────────────────────┤
+  │ ME   │ Yes                │ Many CINs, from Planetexim, FalconEbiz and  │
+  │      │                    │ Tracxn                                      │
+  ├──────┼────────────────────┼─────────────────────────────────────────────┤
+  │ MR   │ Yes, one source    │ 2 CINs, both from Zauba Corp                │
+  │      │ only               │                                             │
+  ├──────┼────────────────────┼─────────────────────────────────────────────┤
+  │ UW   │ Weakest            │ 1 CIN, from Tracxn only                     │
+  ├──────┼────────────────────┼─────────────────────────────────────────────┤
+  │ WR   │ Weakest            │ 1 CIN, from Tracxn only                     │
+  └──────┴────────────────────┴─────────────────────────────────────────────┘
+
+  There is no official MCA list for any of these codes. One guide (Protax) even
+  says Delhi stays DL and Nagpur stays MH, but the real CINs show the new codes
+  in use.
+
+  One warning
+
+  I couldn't confirm three of the CINs you gave me:
+  - U35202TS2023PTC174404 (from your earlier message): no site lists it.
+  - U31009UT2023PTC015359: no site lists it.
+  - U62013OD2023PTC043881: it appears only in another CIN checker's GitHub repo,
+    which I didn't open.
+
+  The tests use them anyway, as you approved, and each is marked // not
+  confirmed in the test file. Since that last one turned up only in that repo,
+  your examples might have come from there. If that matters for the take-home, I
+  can replace all three with the confirmed CINs I found instead.
+
+  Tell me when you want to commit.
+
+  Sources:
+  - Moon Land Infra, Leh, address listing (Zauba Corp)
+    (https://www.zaubacorp.com/company-by-address/C-O-MORUP-NAMGYAL--UPPER-SKAMP
+    ARI------LEH--LADAKH--INDIA---194101)
+  - ROC Jammu companies list (Kreditaid)
+    (https://kreditaid.com/roc-companies-list/ROC%20Jammu?pageNo=232)
+  - Ladakh Bites Private Limited (Zauba Corp) (https://www.zaubacorp.com/company
+    /LADAKH-BITES-PRIVATE-LIMITED/U15490LH2022PTC011306)
+  - Ladakh Basket Private Limited (TheCompanyCheck) (https://www.thecompanycheck
+    .com/company/ladakh-basket-private-limited/U52100LH2020PTC011254)
+  - Ladakh Orchards Private Limited (FalconEbiz) (https://www.falconebiz.com/com
+    pany/LADAKH-ORCHARDS-PRIVATE-LIMITED-U01252JK2025PTC017120)
+  - Bharathi Constructions and Properties (Tracxn)
+    (https://tracxn.com/d/legal-entities/india/bharathi-constructions-and-proper
+    ties-private-limited/__-LTIs3tecKyoeBveRksM5bCObREgcPxH8rA4F-X3yqg)
+  - Monthly company incorporation list, Nov 2024 (Scribd) (https://www.scribd.co
+    m/document/788594432/Monthly-Company-and-LL-Incorporation-20241101-Xlsx-1)
+  - VA3 Constrocon, listing PN CINs (Zauba Corp) (https://www.zaubacorp.com/comp
+    any/VA3-CONSTROCON-PRIVATE-LIMITED/U45200PN2015PTC155245)
+  - Coimbatore construction companies (Zauba Corp)
+    (https://www.zaubacorp.com/companies-list/nic-F/city-COIMBATORE/companytype-
+    PTC/balancesheetdate-2022-03-31/p-2-company.html)
+  - Paprican India Private Limited (Tofler) (https://www.tofler.in/paprican-indi
+    a-private-limited/company/U22209OD2023PTC042377)
+  - Shreekhetra Ventures (TheCompanyCheck) (https://www.thecompanycheck.com/comp
+    any/shreekhetra-ventures-private-limited/U52290OD2024PTC046164)
+  - Latmuk Private Limited (FalconEbiz) (https://www.falconebiz.com/company/LATM
+    UK-PRIVATE-LIMITED-U20237UT2024PTC016805)
+  - Tiger Shree Private Limited (FalconEbiz) (https://www.falconebiz.com/company
+    /TIGER-SHREE-PRIVATE-LIMITED-U68100UT2023PTC015556)
+  - Newly registered companies (FalconEbiz)
+    (https://www.falconebiz.com/company/companies_registered_30_days.html)
+  - Premium Technology India (Tracxn)
+    (https://tracxn.com/d/legal-entities/india/premium-technology-india-private-
+    limited/__Y1GnigRTMek3O6dZWF0K1IUTaMHa9VhI1qc5Yh0Pwcs)
+  - Precious Care Private Limited (Planetexim) (https://www.planetexim.net/india
+    n-company/precious-care-private-limited/cin/U47721ME2026PTC473680.html)
+  - Kanrivo Spaces Private Limited (FalconEbiz) (https://www.falconebiz.com/comp
+    any/KANRIVO-SPACES-PRIVATE-LIMITED-U62011ME2026PTC475563)
+  - Thane private companies under 1 year old (Zauba Corp)
+    (https://www.zaubacorp.com/companies-list/nic-25/city-THANE/companytype-PTC/
+    status-Active/age-A-company.html)
+  - Xcentic Technologies (Tracxn)
+    (https://tracxn.com/d/legal-entities/india/xcentic-technologies-private-limi
+    ted/__cdBr0ordeuaYvnIB6MbrDqizEqtzXq4zqO-W7eRMy8c)
+  - Proquantic Private Limited (Tracxn) (https://tracxn.com/d/legal-entities/ind
+    ia/proquantic-private-limited/__xwIcDxdD3i185Y8BS8MqUtDLuMcm5MOl17TrnK8Aon8)
+  - CIN state codes guide (FalconEbiz) (https://www.falconebiz.com/blogs/cin-num
+    ber-meaning-format-and-state-codes-explained.html)
+  - CIN search guide (Legaljini) (https://legaljini.com/tools/cin-search/)
+  - New ROC jurisdictions 2026 (Protax)
+    (https://protax.co.in/guide/new-roc-jurisdictions-2026-company-llp-mapping)
+
+> Good work. Two small fixes, then commit and push.
+
+  1. Remove the three CINs you couldn't confirm from src/parser.test.ts:
+     U35202TS2023PTC174404
+     U31009UT2023PTC015359
+     U62013OD2023PTC043881
+     Keep the confirmed TS, OD and UT CINs so each code still has a test.
+     If any of the three codes has no confirmed CIN in the tests, add one from
+     your research. Remove any comment that calls the deleted ones
+  "real-world".
+  2. In src/parser.ts, the comment says "MCA publishes no single table". We
+  only
+     know that we couldn't find one. Change it to "We could not find an
+  official
+     MCA table".
+
+  Don't change anything else. Run npm test, npm run contrast and npm run build,
+  and show me the results. If anything fails, stop and tell me.
+
+  If everything passes, commit only src/parser.ts and src/parser.test.ts with:
+  "fix: complete state/ROC codes with sources and correct Ladakh handling"
+  Then push with: git -c http.sslBackend=schannel push origin main
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+● Update(src\parser.test.ts)
+  ⎿  Added 2 lines, removed 8 lines
+      322 
+      323  // ---------- State / ROC codes ----------
+      324  describe('state and ROC codes', () => {
+      325 -  // Real CINs. The source comments on each code in parser.ts 
+          -say where each                                                
+      326 -  // was found. Those marked "not confirmed" came from the pro
+          -ject owner and                                                
+      327 -  // could not be found on any company-data site (Dec 2026).  
+      325 +  // CINs found on the public company-data site named beside e
+          +ach (Dec 2026).                                               
+      326 +  // The source comments on each code in parser.ts give more d
+          +etail.                                                        
+      327    it.each([
+      329 -    // Reported as wrongly rejected on the live app           
+      330 -    ['U35202TS2023PTC174404', 'TS', 'Telangana', null],       
+          -          // not confirmed                                    
+      328      ['U45209PN2010PTC136201', 'PN', 'Maharashtra', 'Pune'],
+                     // Zauba Corp
+      332 -    ['U62013OD2023PTC043881', 'OD', 'Odisha', null],          
+          -          // not confirmed                                    
+      333 -    ['U31009UT2023PTC015359', 'UT', 'Uttarakhand', null],     
+          -          // not confirmed                                    
+      329      ['U41000TS2024PTC190618', 'TS', 'Telangana', null],
+                     // Tracxn
+      335 -    // Independent examples for the same codes                
+      330      ['U22209OD2023PTC042377', 'OD', 'Odisha', null],
+                     // Tofler
+      331      ['U68100UT2023PTC015556', 'UT', 'Uttarakhand', null],
+                     // FalconEbiz
+      332      ['U45209TZ2020PTC035115', 'TZ', 'Tamil Nadu', 'Coimbatore'
+           ],        // Zauba Corp
+
+● Update(src\parser.ts)
+  ⎿  Added 1 line, removed 1 line
+      23  // ------------------------------------------------------------
+          ---------------
+      24 
+      25  /**
+      26 - * State and ROC codes (characters 7-8). MCA publishes no singl
+         -e table, so                                                    
+      26 + * State and ROC codes (characters 7-8). We could not find an o
+         +fficial MCA table, so                                          
+      27   * every code added beyond the original state list names its ev
+          idence: real
+      28   * CINs and the public company-data site that lists them, check
+          ed Dec 2026.
+      29   * "One source only" means a single site. None is an official M
+          CA record.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All three checks pass. Committing only the two files and pushing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both fixes are in, all three checks passed, and the commit is pushed.
+
+  What changed:
+  - Tests: I removed the three CINs I couldn't confirm, and the "Reported as
+    wrongly rejected" and "not confirmed" comments with them. TS, OD and UT each
+    still have one confirmed CIN, so I didn't need to add any:
+    - TS: U41000TS2024PTC190618 (Tracxn)
+    - OD: U22209OD2023PTC042377 (Tofler)
+    - UT: U68100UT2023PTC015556 (FalconEbiz)
+  - Parser comment: it now says "We could not find an official MCA table".
+
+  Results:
+
+  ┌──────────────────┬───────────────────────────────────────────────────────┐
+  │     Command      │                        Result                         │
+  ├──────────────────┼───────────────────────────────────────────────────────┤
+  │ npm test         │ 101/101 passed (104 before, minus the 3 removed CINs) │
+  ├──────────────────┼───────────────────────────────────────────────────────┤
+  │ npm run contrast │ 15/15 colour pairs passed                             │
+  ├──────────────────┼───────────────────────────────────────────────────────┤
+  │ npm run build    │ Type-check clean and build succeeded                  │
+  └──────────────────┴───────────────────────────────────────────────────────┘
+
+  Commit and push: I committed only src/parser.ts and src/parser.test.ts as
+  21cf600, "fix: complete state/ROC codes with sources and correct Ladakh
+  handling", with the co-author line at the end. git -c http.sslBackend=schannel
+  push origin main moved main from ae45b34 to 21cf600, and your local branch
+  matches GitHub.
+
+  If Vercel deploys from main, it's building this version now. Once it's live, a
+  quick check: U41000TS2024PTC190618 should be valid, and L17110ZZ1973PLC019786
+  should be "Not valid" with the MCA hint.
+
+> In src/components/ResultRow.tsx, the "Read as X. You pasted Y" line looks
+  wrong when the only change was removing a hidden character, because X and Y
+  look identical.
+
+  When the pasted text differs from the cleaned value only by hidden zero-width
+  characters (ignoring case and outer spaces), show this instead:
+  "Removed a hidden character from what you pasted."
+  Keep the current message for every other case.
+
+  Change only what this needs. Don't edit src/contract.ts or src/check.ts, and
+  don't change how the parser behaves. Run npm test, npm run contrast and
+  npm run build, show me the results and the diff, and don't commit yet.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+● The working tree is clean, but the parser's hidden-character list is stored as
+  raw invisible characters, so I'm switching the ResultRow pattern to escaped
+  \u codes and will verify the bytes afterwards. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The escapes are intact. Before running the checks, I'll test the new condition
+  against real parser output for the cases that matter.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All nine cases get the right message. Now the three checks and the diff:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The change is made: only src/components/ResultRow.tsx
+  (cin-checker/src/components/ResultRow.tsx) changed, all three checks pass, and
+  nothing is committed.
+
+  What it does: when the only difference between what was pasted and the cleaned
+  value is hidden zero-width characters (ignoring case and outer spaces), the
+  line now says "Removed a hidden character from what you pasted." Every other
+  case still shows "Read as X. You pasted Y". The parser, contract.ts and
+  check.ts are unchanged.
+
+  Results:
+
+  ┌──────────────────┬──────────────────────────────────────┐
+  │     Command      │                Result                │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm test         │ 101/101 passed                       │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm run contrast │ 15/15 colour pairs passed            │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm run build    │ Type-check clean and build succeeded │
+  └──────────────────┴──────────────────────────────────────┘
+
+  There are no component tests in this project, so I also ran the new condition
+  against real parser output for nine kinds of pasted text, and all nine got the
+  right message:
+  - New message: a zero-width character inside a CIN; one combined with
+    lowercase and outer spaces; a word joiner at the end.
+  - "Read as" as before: a hidden character combined with quotes and a comma;
+    one where a hyphen was also added; internal spaces; an en dash; a trailing
+    semicolon.
+  - No line at all: a case-only change, which never shows one.
+
+  Diff:
+
+  @@ -6,6 +6,13 @@ import { NumberDisplay, shorten } from './NumberDisplay';
+
+   const Unknown = () => <span className="unread">Unknown</span>;
+
+  +/** Zero-width characters the parser removes. Keep in step with INVISIBLE in
+  parser.ts. */
+  +const HIDDEN = /[\u200B-\u200D\u2060\uFEFF]/g;
+  +
+  +/** True when the only change from what was pasted is removing hidden
+  characters. */
+  +const onlyHiddenRemoved = (result: LineResult) =>
+  +  result.raw.replace(HIDDEN, '').trim().toUpperCase() ===
+  result.cleaned.toUpperCase();
+  +
+   function Field({ name, label, children }: { name: string; label: string;
+  children: ReactNode }) {
+  @@ -98,8 +105,14 @@ function messagesFor(result: LineResult): ReactNode[] {
+     if (result.showReadAs) {
+       items.push(
+         <li className="message-plain" key="read">
+  -        Read as <span className="mono">{shorten(result.cleaned)}</span>. You
+  pasted{' '}
+  -        <span className="mono">{shorten(result.raw.trim())}</span>
+  +        {onlyHiddenRemoved(result) ? (
+  +          'Removed a hidden character from what you pasted.'
+  +        ) : (
+  +          <>
+  +            Read as <span className="mono">{shorten(result.cleaned)}</span>.
+  You pasted{' '}
+  +            <span className="mono">{shorten(result.raw.trim())}</span>
+  +          </>
+  +        )}
+         </li>,
+       );
+     }
+
+  The list of hidden characters is now written in two places: here, and as
+  INVISIBLE in parser.ts. To keep the parser untouched I copied it rather than
+  exporting it, and the comment says to keep the two in step. In parser.ts the
+  list is stored as the invisible characters themselves, which you can't see
+  when reading the code. Writing it as \u codes, like the new copy, would make
+  it easier to check, without changing how the parser behaves.
+
+  To commit when you're ready:
+
+  git add src/components/ResultRow.tsx
+  git commit -m "fix: say when only a hidden character was removed"
+  git -c http.sslBackend=schannel push origin main
+
+> Approved. One small clean-up first, then commit and push.
+
+  In src/parser.ts, rewrite the INVISIBLE pattern with \u codes instead of raw
+  invisible characters, matching HIDDEN in ResultRow.tsx:
+  /[\u200B-\u200D\u2060\uFEFF]/g
+  Check that the file contains the visible \u codes and that no raw invisible
+  characters are left in src/. Don't change how the parser behaves.
+
+  Run npm test, npm run contrast and npm run build. If anything fails, stop
+  and tell me.
+
+  If everything passes, commit only src/components/ResultRow.tsx and
+  src/parser.ts with:
+  "fix: say when only a hidden character was removed"
+  Then push with: git -c http.sslBackend=schannel push origin main
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both patterns in parser.ts are stored as raw characters, and the DASHES
+  entries are visible look-alikes rather than invisible ones, so I'm leaving
+  them alone. I'm rewriting INVISIBLE and scanning src/ next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● INVISIBLE now uses visible \u escapes matching HIDDEN, with no raw invisible
+  characters left in src/. I'm confirming that only that one line changed in
+  parser.ts, then running the checks. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Everything passes, and the zero-width tests from the earlier audit still pass,
+  so the parser behaves the same. Committing the two files and pushing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The clean-up is done, all three checks passed, and the commit is pushed.
+
+  Clean-up:
+  - INVISIBLE in src/parser.ts: now reads /[\u200B-\u200D\u2060\uFEFF]/g, the
+    same as HIDDEN in ResultRow.tsx. Only that one line changed.
+  - Raw invisible characters: I scanned every file in src/ and found none left.
+  - Parser behaviour: unchanged. The existing zero-width tests still pass.
+
+  Results:
+
+  ┌──────────────────┬──────────────────────────────────────┐
+  │     Command      │                Result                │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm test         │ 101/101 passed                       │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm run contrast │ 15/15 colour pairs passed            │
+  ├──────────────────┼──────────────────────────────────────┤
+  │ npm run build    │ Type-check clean and build succeeded │
+  └──────────────────┴──────────────────────────────────────┘
+
+  Commit and push:
+  - Commit: 0869cc3, "fix: say when only a hidden character was removed". It
+    contains only src/components/ResultRow.tsx and src/parser.ts, with the
+    co-author line at the end.
+  - Push: main moved from 21cf600 to 0869cc3, and your local branch matches
+    GitHub.
+
+  If Vercel deploys from main, it's building this version now. To check it once
+  live, run copy('L17110MH1973PLC\u200B019786') in the browser console, paste
+  it, and click Check. The row should say "Removed a hidden character from what
+  you pasted."
+
+  DASHES, the line just below INVISIBLE in parser.ts, is also stored as raw
+  characters. They're visible dash look-alikes, not hidden ones, so I left it as
+  you asked. They're hard to tell apart when reading the code, so it may be
+  worth switching that line to \u codes too.
+
+> Update README.md only. Keep it short and in plain words.
+
+  1. Under the title, add: Live app: https://cin-checker-xi.vercel.app/
+  2. Add a short "Decisions and limits" section covering:
+     - An unknown state code is "Not valid" because it is most likely a typo.
+       The message tells the user to check MCA in case the code is new.
+     - We could not find an official MCA table of state/ROC codes. The codes we
+       added name their evidence in src/parser.ts. UW and WR are the weakest,
+       with one CIN each from one site.
+     - The meaning of FLC is unverified, and the page says so.
+     - Full-width characters and dots or slashes as separators are not
+  supported.
+  3. Add one line: "Built with help from Claude Code."
+
+  Check each point against the code first and tell me if any is wrong.
+  Show me the diff and don't commit yet.
+
+● I'll check each point against the code before touching the README.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four points match the code. Now the README.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(README.md)
+  ⎿  Added 2 lines
+      1  # CIN and LLPIN checker
+      2 
+      3 +Live app: https://cin-checker-xi.vercel.app/                    
+      4 +                                                                
+      5  Paste a list of Indian company numbers (CINs) and LLP numbers (L
+         LPINs), one per line, and see what each one means or exactly wha
+         t is wrong with it. Everything runs in the browser. It checks th
+         e format only and does not confirm that a company exists in MCA
+         records.
+      6 
+      7  ## Run it
+
+● Update(README.md)
+  ⎿  Added 9 lines
+      27  | `src/check.ts` | The one place the page calls the parser |
+      28  | `src/components/` | The page |
+      29  | `src/styles/tokens.css` | Colours, fonts and sizes |
+      30 +                                                               
+      31 +## Decisions and limits                                        
+      32 +                                                               
+      33 +- **Unknown state codes are "Not valid".** A code we don't know
+         + is most likely a typo. The message suggests checking MCA, in c
+         +ase the code is new.                                           
+      34 +- **State and ROC codes.** We could not find an official MCA ta
+         +ble of these codes. Each code we added names its evidence in `s
+         +rc/parser.ts`. UW and WR are the weakest: one CIN each, from on
+         +e site.                                                        
+      35 +- **FLC.** What FLC means is unverified, and the page says so. 
+      36 +- **Not supported.** Full-width characters, and dots or slashes
+         + used as separators. These lines are reported as "This is not a
+         + CIN or an LLPIN".                                             
+      37 +                                                               
+      38 +Built with help from Claude Code.                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've added the three things to README.md. All four "Decisions and limits"
+  points match the code, so I wrote them as you gave them. Only README.md
+  changed, and nothing is committed.
+
+  What I checked:
+
+  ┌───────────────────┬──────────┬─────────────────────────────────────────┐
+  │                   │ Matches  │                                         │
+  │       Point       │   the    │                Evidence                 │
+  │                   │  code?   │                                         │
+  ├───────────────────┼──────────┼─────────────────────────────────────────┤
+  │ Unknown state     │          │ L17110ZZ1973PLC019786 gives a state     │
+  │ code is "Not      │ Yes      │ error with the hint "If this CIN is     │
+  │ valid" and        │          │ new, check it on the MCA website."      │
+  │ suggests MCA      │          │                                         │
+  ├───────────────────┼──────────┼─────────────────────────────────────────┤
+  │ No official MCA   │          │ The parser comment says "We could not   │
+  │ table found; UW   │ Yes      │ find an official MCA table". UW and WR  │
+  │ and WR are the    │          │ each have one CIN from Tracxn only      │
+  │ weakest           │          │                                         │
+  ├───────────────────┼──────────┼─────────────────────────────────────────┤
+  │ FLC is unverified │          │ The FLC type carries a caveat ending    │
+  │  and the page     │ Yes      │ "This is unverified", and the results   │
+  │ says so           │          │ page shows it under the row             │
+  ├───────────────────┼──────────┼─────────────────────────────────────────┤
+  │ Full-width        │          │ ＡＡＡ-１２３４,                        │
+  │ characters, dots  │ Yes      │ L17110.MH.1973.PLC.019786, AAA/1234 and │
+  │ and slashes not   │          │  AAA.1234 are all reported as "This is  │
+  │ supported         │          │ not a CIN or an LLPIN"                  │
+  └───────────────────┴──────────┴─────────────────────────────────────────┘
+
+  I added one detail to the last point: what the user actually sees for those
+  lines. Without it, "not supported" could sound like the app crashes.
+
+  A related detail I left out: MR, PN, TZ and UT also come from one site each.
+  They each have two CINs, though, so "UW and WR are the weakest" is still
+  accurate.
+
+  Diff:
+
+  @@ -1,5 +1,7 @@
+   # CIN and LLPIN checker
+
+  +Live app: https://cin-checker-xi.vercel.app/
+  +
+   Paste a list of Indian company numbers (CINs) and LLP numbers (LLPINs), one
+  per line, ...
+
+   ## Run it
+  @@ -25,3 +27,12 @@ npm run dev
+   | `src/check.ts` | The one place the page calls the parser |
+   | `src/components/` | The page |
+   | `src/styles/tokens.css` | Colours, fonts and sizes |
+  +
+  +## Decisions and limits
+  +
+  +- **Unknown state codes are "Not valid".** A code we don't know is most
+  likely a typo. The message suggests checking MCA, in case the code is new.
+  +- **State and ROC codes.** We could not find an official MCA table of these
+  codes. Each code we added names its evidence in `src/parser.ts`. UW and WR are
+  the weakest: one CIN each, from one site.
+  +- **FLC.** What FLC means is unverified, and the page says so.
+  +- **Not supported.** Full-width characters, and dots or slashes used as
+  separators. These lines are reported as "This is not a CIN or an LLPIN".
+  +
+  +Built with help from Claude Code.
+
+  To commit when you're ready:
+
+  git add README.md
+  git commit -m "docs: add live link, decisions and limits"
+  git -c http.sslBackend=schannel push origin main
+
+> One correction in README.md, then commit and push.
+
+  You said TZ has two CINs, but src/parser.ts lists only one for it
+  (U45209TZ2020PTC035115, Zauba Corp only). So TZ has the same amount of
+  evidence as UW and WR. Check this, then change the sentence
+  "UW and WR are the weakest: one CIN each, from one site."
+  to
+  "UW, WR and TZ have the least evidence: one CIN each, from one site."
+
+  Change nothing else. Then commit only README.md with:
+  "docs: add live link, decisions and limits"
+  Push with: git -c http.sslBackend=schannel push origin main
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● You're right, parser.ts lists only one CIN for TZ (from Zauba Corp), like UW
+  and WR, while MR, PN and UT have two each. I was wrong to say TZ had two, and
+  I'm correcting that now. · summary
+
+● Update(README.md)
+  ⎿  Added 1 line, removed 1 line
+      31  ## Decisions and limits
+      32 
+      33  - **Unknown state codes are "Not valid".** A code we don't know
+           is most likely a typo. The message suggests checking MCA, in c
+          ase the code is new.
+      34 -- **State and ROC codes.** We could not find an official MCA ta
+         -ble of these codes. Each code we added names its evidence in `s
+         -rc/parser.ts`. UW and WR are the weakest: one CIN each, from on
+         -e site.                                                        
+      34 +- **State and ROC codes.** We could not find an official MCA ta
+         +ble of these codes. Each code we added names its evidence in `s
+         +rc/parser.ts`. UW, WR and TZ have the least evidence: one CIN e
+         +ach, from one site.                                            
+      35  - **FLC.** What FLC means is unverified, and the page says so.
+      36  - **Not supported.** Full-width characters, and dots or slashes
+           used as separators. These lines are reported as "This is not a
+           CIN or an LLPIN".
+      37 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I corrected the README sentence and pushed the commit. I changed nothing else:
+  README line 34 now says "UW, WR and TZ have the least evidence: one CIN each,
+  from one site."
+
+  Commit and push:
+  - Commit: e6e8246, "docs: add live link, decisions and limits". It contains
+    only README.md, with the co-author line at the end.
+  - Push: main moved from 0869cc3 to e6e8246, and your local branch matches
+    GitHub.
+
+  This commit only changes the README, so the live app will look the same after
+  Vercel rebuilds.
